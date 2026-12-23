@@ -46,7 +46,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
 #stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(238,243,238,.55)}
 #jump{right:calc(26px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom))}
 #jump i{position:absolute;inset:0;border-radius:50%;background:rgba(238,243,238,.8);transform:scale(0)}
-#jump span{position:absolute;inset:0;display:grid;place-items:center;font-size:19px;font-weight:700;text-shadow:0 1px 8px rgba(4,16,20,.8)}
+#jump span,#stick span{position:absolute;inset:0;display:grid;place-items:center;font-size:19px;font-weight:700;text-shadow:0 1px 8px rgba(4,16,20,.8)}
 .touch .pad.live{opacity:1;border-color:#eef3ee}
 .touch .tbtn{display:block;position:fixed;font:inherit;font-size:16px;font-weight:700;color:#eef3ee;background:rgba(5,24,28,.42);border:0;border-radius:22px;min-width:74px;height:44px;padding:0 14px;top:calc(86px + env(safe-area-inset-top))}
 #bp{right:calc(20px + env(safe-area-inset-right))}#bm{right:calc(102px + env(safe-area-inset-right))}
@@ -74,14 +74,14 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
 <div class="hud off" id="curl"><span id="ctext"></span><i><b id="cbar"></b></i></div>
 <div class="hud" id="pop"></div>
 <div class="hud" id="hint"></div>
-<div class="pad off" id="stick"><i></i></div><div class="pad off" id="jump"><i></i><span>Launch</span></div>
+<div class="pad off" id="stick"><i></i><span></span></div><div class="pad off" id="jump"><i></i><span>Launch</span></div>
 <button class="tbtn off" id="bm">Mute</button><button class="tbtn off" id="bp">Pause</button>
 <div id="menu">
 <h1 id="title">Heavy Water</h1>
 <p id="sub">Ride close to the breaking curl for speed, or let it fold over you for the barrel. Fall, and you paddle back out.</p>
 <div id="spots"><label>Break<select id="brk"></select></label><label id="secL">Paddle out at<select id="sec"></select></label></div><p id="spot" aria-live="polite"></p>
 <div id="keys"><span><kbd>← →</kbd><span id="lr">up the face, down the face</span></span><span><kbd>↑</kbd>tuck for speed. When paddling, every tap is a stroke, so tap faster to go faster</span><span><kbd>↓</kbd>stall, or duck dive when paddling</span><span><kbd>Space</kbd>hold and release at the lip to launch, then ← → to spin. Land pointing forward or you fall. When paddling, turn for a wave, and again to turn back</span><span><kbd>Over the top</kbd>climb out ahead of the curl to leave the wave</span><span><kbd>P</kbd>pause</span><span><kbd>M</kbd>mute</span></div>
-<div id="keysT"><span><b>Left thumb</b> steers: <span id="lrT"></span></span><span>Push up to tuck for speed, pull down to stall or duck dive. When paddling, tap again and again: every tap is a stroke</span><span><b>Right thumb</b> holds, and releases at the lip to launch. Steer to spin, and land pointing forward</span><span><b>Climb over the top</b> well ahead of the curl to leave the wave</span></div>
+<div id="keysT"><span><b>Left thumb</b> steers: <span id="lrT"></span></span><span>Push up to tuck for speed, pull down to stall or duck dive. When paddling, just hold your thumb down and slide to steer. Tap for a sprint</span><span><b>Right thumb</b> holds, and releases at the lip to launch. Steer to spin, and land pointing forward</span><span><b>Climb over the top</b> well ahead of the curl to leave the wave</span></div>
 <button id="go">Paddle in</button><button id="again" class="off">Change spot</button>
 </div>
 <script>
@@ -282,18 +282,18 @@ const bestKey=()=>'heavywater-heat-'+S.id;
 const R={};
 function reset(){
   FLOW=1.3*sqrt(9.81*(S.hb[0]+S.hb[1])/2*S.sc[sec0()][6]);
-  G.crew=min(6,floor(rnd(S.tow?1:2,max(2,S.crew)+.99))); // some days it is crowded, but somebody always marks the spot
+  G.crew=S.tow?floor(rnd(1,3.99)):min(6,floor(rnd(2,max(2,S.crew)+.99))); // some days it is crowded, but somebody always marks the spot
   G.hk0=0;into(sec0(),true);HK=G.th;const h0=(S.hb[0]+S.hb[1])/2*S.sc[G.si][6];G.ws=[];
   newWave();
   G.t=0;G.leg=0;G.ride=0;G.sub='wave';G.waves=1;G.combo=1;G.s0=0;G.m0=0;G.far=1;G.wet=0;G.hb=h0;G.k=1;G.n=3;G.px=0;G.lx=27;G.sf=1;G.out=0;G.arm=1;G.armN=0;G.sets=0;G.nb=[];G.res=0;addWaves(3,1,S.gap);G.h0=0;G.mul=1;G.total=0;G.soft=soft();G.xb=10.5-1.5*G.soft;G.score=0;G.trauma=0;G.slow=1;G.tubeT=0;G.deadT=0;G.sec=0;G.tired=0;H=h0;
   Object.assign(R,{fo:0,x:27,t:5.6,v:13,idle:0,dir:-.35,hd:-.35,om:0,st:0,air:false,p:[0,0,0],vel:[0,0,0],spin:0,sv:0,charge:0,tuck:0,stall:0,lean:0,slip:0,crouch:.5,tube:0,sVel:0,airT:0,n:[0,1,0],T:[0,1,0],spray:0,land:0,d:27,dead:false,tw:0,snapT:0,apex:0,fall:0,axe:0,prone:0,go:false,noS:false,stroke:0,ot:0,duck:0,dk:0,sit:0,pz:0,px:0,armed:false});
-  const s=surf(R.x,R.t);R.p=s.p;R.n=s.n;R.T=s.T;cam.init=true;lineup();for(const b of PAL)b.z=R.p[2]-26+b.hz;BIRD.forEach(b=>b.p=null);
+  const s=surf(R.x,R.t);R.p=s.p;R.n=s.n;R.T=s.T;cam.init=true;lineup();SK.o=[9,0,7];SK.p=null;SK.m=2;SK.sp=15;SK.h=.8;SK.ln=1;SK.k=R.fl=R.ab=SK.call=0;for(const b of PAL)b.z=R.p[2]-26+b.hz;BIRD.forEach(b=>b.p=null);
 }
 // other people: they sit on the shoulder and let the waves roll under them. Fixed to the sea, so a ride goes past them
 const PAL=[0,1,2,3,4,5].map(i=>({i,x:0,z:0,c:[[.02,.025,.03],[.05,.08,.13],[.11,.035,.03],[.03,.07,.05],[.02,.02,.025],[.07,.07,.08]][i],b:[[.62,.60,.54],[.60,.50,.22],[.30,.48,.52],[.66,.66,.64],[.55,.22,.16],[.64,.62,.50]][i]})),BIRD=[0,1,2].map(i=>({i,p:null}));
 /* the lineup is one fixed spot on the reef, G.lx: the waves peak there, the others sit and take off there, and that is where he paddles back to.
    After a long ride the way back is shortened to 45 m (G.sf is how much), and the shore slides by to match */
-const HX=[8,-7,14,20,-3,27],HZ=[-5,3,5,-3,-13,4];PAL.forEach(b=>{b.hx=HX[b.i];b.hz=HZ[b.i]});
+const HX=[8,-7,14,20,-3,27],HZ=[-5,3,5,-3,-13,4],HXT=[-19,31,-38],HZT=[-16,-24,4];PAL.forEach(b=>{Object.defineProperty(b,'hx',{get:()=>S.tow?HXT[b.i%3]:HX[b.i]});Object.defineProperty(b,'hz',{get:()=>S.tow?HZT[b.i%3]:HZ[b.i]})});
 const offX=()=>R.x-G.lx,toGo=()=>hypot(max(0,G.out),abs(offX())<6?0:offX());
 const back=b=>{b.bk=clamp(b.x-G.lx-b.hx,0,60);b.wt=99};
 const away=()=>{const d=offX(),k=clamp(d,-45,45);G.lx+=d-k;G.sf=abs(k)>1?d/k:1;lineup()};
@@ -301,33 +301,64 @@ const away=()=>{const d=offX(),k=clamp(d,-45,45);G.lx+=d-k;G.sf=abs(k)>1?d/k:1;l
 const slant=()=>{const d=offX();if(abs(d)>12)R.ret=1;if(abs(d)<3)R.ret=0;return R.ret?clamp(atan2(d,max(G.out,5)),-1.35,1.35):0};
 const lineup=()=>PAL.forEach(b=>{b.rd=b.fl=b.bk=0;b.wt=99;b.x=G.lx+b.hx;b.z=R.p[2]-G.out+b.hz});
 // somebody else takes the wave you let go
-function rider(b,dt,P){
+function rider(b,dt,P,tw_=S.tow){
   b.rd+=dt;const d0=b.x-G.xb+wob(b.x);b.x+=KV*clamp(11+(21-d0)*.5,3,21)*dt;b.rt=G.sub==='wave'||R.dead?b.rt+4*dt:damp(b.rt,3.6+.9*sin(b.rd*1.7),1.6,dt);
   if(b.rd<.03)b.fa=random()<.45?rnd(.7,2.2):99;
   if(b.rd>b.fa&&!b.fl){b.fl=.001;b.fv=[9,5.5,3];burst(b.fp||[b.x,2,2],50,4)}
   if(b.rt>7.5||d0<2||b.fl>1.3){b.fl=0;b.rd=0;back(b);return}
-  const s=surf(b.x,b.rt),u=sstep(.4,1.2,b.rd),hd=.55*cos(b.rd*1.7)*u-.5*(1-u);let F=norm([cos(hd),s.T[1]*sin(hd),s.T[2]*sin(hd)]),N=s.n,S=cross(F,N);let o=add(s.p,N,.07);b.z=s.p[2];
+  const s=surf(b.x,b.rt),u=tw_?1:sstep(.4,1.2,b.rd),hd=.55*cos(b.rd*1.7)*u-.5*(1-u);let F=norm([cos(hd),s.T[1]*sin(hd),s.T[2]*sin(hd)]),N=s.n,S=cross(F,N);let o=add(s.p,N,.07);b.z=s.p[2];
+  if(tw_&&b.rd<4.5){const x=b.x+9+13*b.rd,z=b.z+7-9*max(0,b.rd-1.5);skiWake(skiMesh(P,x,z,.75-.5*b.rd,16,0,b.i),16,dt)}
   if(b.fl){b.fl+=dt;b.fv[1]-=GR*dt;b.fp=add(b.fp,b.fv,dt);const w=sea1(b.fp[0],b.fp[2]).y-.5;if(b.fp[1]<w){if(!b.sp){b.sp=1;burst(b.fp,60,5)}b.fp[1]=w;b.fv=[5,0,-2]}const k=[.6,.3,.7],a=b.fl*6;F=rotAx(F,k,a);N=rotAx(N,k,a);S=cross(F,N);b.bo=add(b.bo,[7,b.fl<.5?3:-2,1],dt);o=b.fp}else{b.fp=o;b.bo=o;b.sp=0}
   const q=(f,y,z)=>add(add(add(o,F,f),N,y),S,z),M=(l,t)=>q(lerp(l[0],t[0],u),lerp(l[1],t[1],u),lerp(l[2],t[2],u)),sk=[.30,.18,.12],hp=M([-.35,.17,0],[-.06,.58,.06]),sh=M([.18,.30,0],[.10,1.02,-.02]);
   const bq=(f,y,z)=>add(q(f,y,z),sub(b.bo,o));for(const z of[-.15,0,.15])P.push([bq(-.95+abs(z),0,z),bq(.95-abs(z)*2,.05,z),.055,.05,b.b]);
   P.push([hp,sh,.14,.17,b.c],[M([.22,.36,0],[.13,1.12,-.02]),M([.38,.52,0],[.20,1.30,-.03]),.07,.10,sk],[M([.36,.56,0],[.19,1.35,-.03]),M([.29,.52,0],[.12,1.30,-.02]),.10,.09,[.05,.035,.025]]);
   for(const z of[-1,1]){const kn=M([-.8,.13,z*.1],[.10+z*.27,.38,.16]),el=M([.24,.2,z*.38],[.10+z*.30,.92,.05]);P.push([hp,kn,.085,.07,b.c],[kn,M([-1.2,.14,z*.09],[z*.32,.06,.02]),.06,.05,b.c],[sh,el,.05,.045,b.c],[el,M([.5,.1,z*.36],[.12+z*.58,.98,.02]),.045,.035,sk])}
 }
-// the jet ski: waits beside him, tows him in where the waves are too fast to paddle for, then keeps clear behind the shoulder
-const SK={o:[9,0,-4],h:0},tow=()=>S.tow&&R.go&&G.sub==='paddle'&&!R.dead?max(.01,R.goT||0):0;
+/* the tow team. SK.m: 3 he sits behind the driver and they wait together, 0 he is in the water on the rope, 1 he lies on the sled at the back, 2 the ski is on its way to him.
+   SK.call: he has asked for a wave. It stays asked until he is on one: the driver picks the first that leaves him time.
+   A swell in deep water outruns anyone paddling, so the driver runs in with it, brings him up to its speed on 9 m of rope, and he lets go when the wave takes over */
+const SK={o:[9,0,7],h:0,m:2,k:0,sp:0,v:0,s:0,sl:0,p:null},tow=()=>S.tow&&R.go&&G.sub==='paddle'&&!R.dead?max(.01,R.goT||0):0,TZ=()=>115*FLOW/13;
+const lateGo=()=>R.p[2]<78*FLOW/13,slipIn=()=>R.p[2]<158*FLOW/13; // into the water, rope out, up and moving: about six seconds
+const turnTo=(a,b,k,dt)=>{const d=b-a;return a+atan2(sin(d),cos(d))*(1-exp(-k*dt))};
+function skiMove(dt){
+  if(!S.ski||G.mode!=='ride'||!(dt>0))return;
+  if(!tow())SK.a=undefined;const o=SK.o,t=tow(),go=(x,z,v)=>{const dx=x-o[0],dz=z-o[2],d=hypot(dx,dz);SK.v=damp(SK.v,min(v,d*1.4),2.5,dt);const q=min(1,SK.v*dt/max(d,.01));o[0]+=dx*q;o[2]+=dz*q;return d};
+  if(R.dead){SK.m=2;go(20,-26,22)}
+  else if(G.sub==='wave'||G.sub==='falls'){SK.m=2;G.ride<2.6?go(52,9,19):G.ride<6?go(80,-H*1.3-20,24):go(28,-H*1.3-14,22)} // ahead down the line, out over the shoulder, then he follows behind the wave
+  else if(SK.m===2){if(go(2.5*cos(SK.h),2.5*sin(SK.h),20)<1.1&&(R.swim||0)<.4&&(G.sub==='paddle'||R.ot>1.6)){SK.m=1;SK.v=0}}
+  else if(SK.m===1){const a=slant(),k=1-exp(-7*dt);SK.h=turnTo(SK.h,atan2(-cos(a),-sin(a)),2.4,dt);o[0]+=(2.5*cos(SK.h)-o[0])*k;o[2]+=(2.5*sin(SK.h)-o[2])*k;if(toGo()<3.5)SK.m=3}
+  else if(SK.m===3){const k=1-exp(-7*dt);SK.h=turnTo(SK.h,.25+.45*n1(G.t*.11,3),.7,dt);o[0]+=(2.5*cos(SK.h)-o[0])*k;o[2]+=(2.5*sin(SK.h)-o[2])*k;SK.v=0;
+    if(SK.call&&G.sub==='paddle'&&slipIn()&&!lateGo()){SK.m=0;R.go=true;R.goT=0;SK.rel=SK.n=SK.w=SK.s=0;burst(add(R.p,[.3,0,.3]),24,2)}}
+  else if(t){ // the rope is 9 m: the ski leads, he swings out to either side behind it
+    SK.a=turnTo(SK.a??atan2(o[2],o[0]),t<.6?atan2(o[2],o[0]):clamp(atan2(max(R.pz,.5),R.px-R.st*4+3),-.2,.95),1.7*sstep(.5,1.9,t),dt);const l0=hypot(o[0],o[2]);SK.v=damp(SK.v,clamp((9-l0)*2,-3,6.5),2.5,dt);const l=l0+SK.v*dt;o[0]=l*cos(SK.a);o[2]=l*sin(SK.a)}
+  else SK.m=2;SK.len=hypot(o[0],o[2]);
+  const p=[R.p[0]+o[0],R.p[2]+o[2]],q=SK.p;SK.p=p;
+  if(q&&hypot(p[0]-q[0],p[1]-q[1])<4){const v=[(p[0]-q[0])/dt,(p[1]-q[1])/dt+FLOW],sp=hypot(...v);SK.sp=damp(SK.sp,sp,5,dt);if(sp>3.5&&(SK.m===0||SK.m===2))SK.h=turnTo(SK.h,atan2(v[1],v[0]),4,dt)} // over the ground: the frame itself runs in with the wave
+  SK.k=damp(SK.k,(SK.m===1||SK.m===3)&&!R.dead?1:0,6,dt);R.ab=damp(R.ab||0,SK.m===3&&!R.dead&&G.sub!=='wave'?1:0,SK.m===3?2.4:5,dt);
+}
+function skiMesh(P,x,z,h,sp,on,j=0){
+  const w=sea1(x,z),T=w.T,c=cos(h),s=sin(h),pl=sstep(2,10,sp),F=norm([c,T[1]/max(.2,abs(T[2]))*-s*Math.sign(T[2]||-1)*-1+.13*pl-.05*pl*sin(G.t*7+j)*CH,s]),R_=norm(cross(F,[0,1,0])),U=cross(R_,F),o=[x,w.y+.14+.10*pl+.05*sin(G.t*2.1+j),z],q=(f,u,r)=>add(add(add(o,F,f),U,u),R_,r),W=[.62,.64,.66],Rd=[.50,.05,.03],Bk=[.03,.035,.04],Ye=[.62,.42,.04],ln=.16*pl;
+  for(const e of[-1,1])P.push([q(-1.35,.02,e*.26),q(1.1,.08,e*.16),.20,.13,W],[q(-1.3,.24,e*.40),q(.3,.27,e*.40),.09,.08,Bk]); // hull and footwells
+  P.push([q(-1.2,.18,0),q(1.0,.22,0),.30,.24,W],[q(.7,.24,0),q(1.62,.34,0),.27,.07,Rd],[q(-1.25,.42,0),q(-.1,.48,0),.17,.18,Rd],[q(-1.1,.60,0),q(.05,.62,0),.14,.13,Bk],[q(.75,.44,0),q(.32,.88,0),.17,.09,Rd],[q(.30,.95,-.36),q(.30,.95,.36),.028,.028,Bk]);
+  const st=.22*pl;P.push([q(-.50-st*.4,.76+st,0),q(-.26+ln,1.24+st,0),.15,.19,Ye],[q(-.22+ln,1.40+st,0),q(-.19+ln,1.50+st,0),.10,.115,Bk]); // he half stands to take the bumps
+  for(const e of[-1,1])P.push([q(-.26+ln,1.28+st,e*.2),q(.04+ln*.5,1.04+st*.5,e*.33),.055,.05,Bk],[q(.04+ln*.5,1.04+st*.5,e*.33),q(.29,.97,e*.27),.048,.04,Bk],[q(-.46-st*.4,.76+st,e*.13),q(.02,.66+st*.4,e*.32),.09,.08,Bk],[q(.02,.66+st*.4,e*.32),q(-.14,.30,e*.38),.07,.06,Bk]);
+  for(const e of[-.32,0,.32])P.push([q(-1.62,.03,e),q(-3.25,.0,e),.17,.13,Ye]);for(const e of[-.42,.42])P.push([q(-1.8,.24,e),q(-2.4,.24,e),.022,.022,Bk]); // the rescue sled and its handles
+  if(on)P.push([q(-3.6,.22,0),q(-1.9,.24,0),.10,.12,[.6,.58,.5]],[q(-2.95,.42,0),q(-2.35,.52,0),.13,.16,[.03,.04,.05]],[q(-2.1,.66,0),q(-2.05,.70,0),.10,.10,[.06,.04,.03]],[q(-3.0,.40,.1),q(-3.8,.36,.12),.08,.05,[.03,.04,.05]],[q(-3.0,.40,-.1),q(-3.8,.36,-.12),.08,.05,[.03,.04,.05]],[q(-2.35,.5,.2),q(-1.95,.30,.4),.05,.04,[.03,.04,.05]],[q(-2.35,.5,-.2),q(-1.95,.30,-.4),.05,.04,[.03,.04,.05]]);
+  return{q,F,R_,o};
+}
+// water thrown up by the jet, and the white track it leaves. Both stay with the water, which runs under the wave at its own speed
+function skiWake(m,sp,dt){
+  if(sp<3||G.paused||!(dt>0))return;const{q,F,R_}=m,n=sp>9?4:2,k=min(1,sp/16);
+  for(let i=0;i<n;i++)puffP(q(-1.7,.05,rnd(-.15,.15)),[-F[0]*rnd(1,5)*k,rnd(2.5,6.5)*k,-F[2]*rnd(1,5)*k-FLOW],rnd(.5,1.1),.06,rnd(.4,1.1),.5);
+  for(let i=0;i<2;i++){const e=random()<.5?-1:1;puffP(q(rnd(-1.2,.6),.0,e*.45),[R_[0]*e*rnd(1.5,4)*k,rnd(.5,1.8)*k,R_[2]*e*rnd(1.5,4)*k-FLOW],rnd(.4,.8),.05,rnd(.2,.5),.45);puffP(q(-2.2,.05,rnd(-.4,.4)),[0,.35,-FLOW],rnd(1.4,2.6),.2,rnd(.5,.9),.22)}
+}
 function ski(dt,P){
-  const t=tow(),off=G.sub==='wave'?(R.dead?[-24,0,-30]:[46,0,-H*1.3-6]):t?[9.2+1.5*R.st,0,5.2-3*R.st]:R.lft?[-6*sin(slant()),0,-6*cos(slant())]:S.tow?[9,0,-4.5]:R.go?[34,0,-26]:[19,0,-9],b=[...SK.o],k=G.sub==='wave'?.7:t?2.2:1.1;
-  for(const i of[0,2])SK.o[i]=damp(SK.o[i],off[i],k,dt);
-  const x=R.p[0]+SK.o[0],z=R.p[2]+SK.o[2],w=sea1(x,z),v=[(SK.o[0]-b[0])/max(dt,.001)+(G.sub==='wave'?R.v*KV:t?2:R.lft?R.px:0),(SK.o[2]-b[2])/max(dt,.001)+(t||R.lft?R.pz:0)],sp=hypot(...v);
-  if(sp>1.5){let d=atan2(v[1],v[0])-SK.h;d=atan2(sin(d),cos(d));SK.h+=d*(1-exp(-3*dt))}
-  if(hypot(SK.o[0],SK.o[2])>70)return;
-  const T=w.T,c=cos(SK.h),s=sin(SK.h),F=norm([c,T[1]*s*(T[2]<0?-1:1)+.10*sstep(2,9,sp),s]),R_=norm(cross(F,[0,1,0])),U=cross(R_,F),o=[x,w.y+.16+.05*sin(G.t*2.1),z],q=(f,u,r)=>add(add(add(o,F,f),U,u),R_,r),W=[.62,.64,.66],Rd=[.50,.05,.03],Bk=[.03,.035,.04],Ye=[.62,.42,.04];
-  P.push([q(-1.25,.05,0),q(.9,.10,0),.42,.34,W],[q(.8,.14,0),q(1.55,.30,0),.30,.10,Rd],[q(-1.2,.36,0),q(.35,.44,0),.20,.24,Rd],[q(-1.05,.58,0),q(.05,.60,0),.15,.14,Bk],[q(.42,.55,0),q(.30,.92,0),.13,.07,Rd],[q(.30,.94,-.36),q(.30,.94,.36),.03,.03,Bk]);
-  P.push([q(-.45,.72,0),q(-.28,1.22,0),.16,.19,Ye],[q(-.26,1.36,0),q(-.24,1.46,0),.10,.12,Bk]);
-  for(const e of[-1,1])P.push([q(-.28,1.26,e*.2),q(.02,1.02,e*.32),.055,.05,Bk],[q(.02,1.02,e*.32),q(.29,.96,e*.27),.048,.04,Bk],[q(-.42,.72,e*.12),q(.02,.62,e*.30),.09,.08,Bk],[q(.02,.62,e*.30),q(-.10,.26,e*.34),.07,.06,Bk]);
-  P.push([q(-1.7,-.02,-.4),q(-1.7,-.02,.4),.13,.13,Ye]); // the rescue sled
-  if(t>.2){let a=q(-1.3,.5,0);const e=pose.hand||add(R.p,[0,1.1,0]);for(let i=1;i<=6;i++){const u=i/6,g=mix3(q(-1.3,.5,0),e,u);g[1]-=.5*sin(u*PI)*sstep(1.6,.4,t);P.push([a,g,.014,.014,Ye]);a=g}}
-  if(sp>4&&!G.paused&&dt>0)for(let i=0;i<2;i++)puffP(q(-1.6,.05,rnd(-.2,.2)),[-F[0]*rnd(2,5),rnd(1.5,4),-F[2]*rnd(2,5)+(t?0:0)],rnd(.4,.9),.06,rnd(.4,.9),.45);
+  const o=SK.o;if(hypot(o[0],o[2])>95||R.dead&&G.wet>.6)return;
+  const m=skiMesh(P,R.p[0]+o[0],R.p[2]+o[2],SK.h,SK.sp);SK.fr=[sub(m.o,R.p),m.F,cross(m.R_,m.F),m.R_];const t=tow(),Ye=[.62,.42,.04];skiWake(m,SK.sp,dt);
+  if(SK.m===0&&(G.sub==='paddle'||G.sub==='over')&&!R.dead||SK.ln>.02){ // the rope: hangs in the water until the slack is out, and trails behind the ski once he has let go
+    const held=G.sub!=='wave';SK.ln=held?1:damp(SK.ln||0,0,.5,dt);const a0=m.q(-1.35,.62,0),e=held&&pose.hand||(()=>{const f=add(m.q(-1.35,.62,0),m.F,-8.6);f[1]=sea1(f[0],f[2]).y+.05;return f})(),sl=held?sstep(1.1,.35,t||0):.4;let a=a0;
+    for(let i=1;i<=12;i++){const u=i/12,g=mix3(a0,e,u);g[1]-=1.0*sin(u*PI)*sl;if(sl>.05)g[1]=max(g[1],sea1(g[0],g[2]).y+.03);P.push([a,g,.013,.013,Ye]);a=g}
+    const S_=held?pose.S:m.R_;P.push([add(e,S_,-.19),add(e,S_,.19),.02,.02,[.05,.05,.05]])}
 }
 function life(dt){
   const P=pose.parts;if(S.ski&&G.mode==='ride')ski(dt,P);
@@ -338,6 +369,7 @@ function life(dt){
     if(abs(b.z-R.p[2])>170||b.z<16&&b.z>-12&&b.x-G.xb+wob(b.x)<13)continue; // too far to see, or he has ducked under the lip
     w=sea1(b.x,b.z);const T=w.T,o=[b.x,w.y+.06,b.z],q=(f,u,s)=>[o[0]+s,o[1]+T[1]*f+u,o[2]+T[2]*f],n=.05*n1(G.t*.8,b.i*9),sk=[.30,.18,.12],up_=b.z>-6&&b.z<44||G.bset&&G.sub==='paddle'&&R.p[2]<130||n1(G.t*.23+b.i*5,b.i*3)>.42;b.lie=damp(b.lie||0,up_?1:0,3,dt);
     if(hypot(b.x-R.p[0],b.z-R.p[2])<4)continue;
+    if(S.tow){skiMesh(P,b.x,b.z,.6+.7*n1(G.t*.07,b.i*5)-b.i*.5,b.bk>1?8:1,1,b.i*3);continue}
     for(const s of[-.15,0,.15])P.push([q(-.95+abs(s),0,s),q(.95-abs(s)*2,.05,s),.055,.05,b.b]);
     const l=b.lie,M=(a,c)=>q(lerp(a[0],c[0],l),lerp(a[1],c[1],l),lerp(a[2],c[2],l)),st=G.t*5.2+b.i*2,lk=.10*clamp(n1(G.t*.3,b.i*13)*2,-1,1); // sitting pose, lying pose
     P.push([M([-.2,.16,0],[-.35,.17,0]),M([-.24,.62,n],[.18,.30,0]),.15,.17,b.c],[M([-.23,.72,n],[.22,.36,0]),M([-.21+abs(lk)*.2,.90,n*1.4],[.38,.52,0]),.07,.10,sk],[M([-.22,.95,n*1.4],[.36,.56,0]),M([-.27,.90,n*1.4-lk],[.29,.52,0]),.10,.09,[.05,.035,.025]]);
@@ -378,16 +410,16 @@ const touchUI=on=>document.body.classList.toggle('touch',on);
 if(matchMedia('(pointer:coarse)').matches)touchUI(true);
 function stickTo(dx,dy){
   const l=hypot(dx,dy),k=l>1?1/l:1;$('stick').firstElementChild.style.transform=`translate(${dx*k*46}px,${dy*k*46}px)`;
-  const a=clamp((abs(dx)-.14)/.7,0,1);K.ax=a?-Math.sign(dx)*lerp(.32,1,a):0; // analog, with a small dead zone
+  const dz=G.sub==='wave'?.14:.34,a=clamp((abs(dx)-dz)/.7,0,1);K.ax=a?-Math.sign(dx)*lerp(.32,1,a):0; // analog, with a small dead zone
   if(TP.up){TP.hi=min(TP.hi,dy);if(dy>TP.hi+.3){TP.up=0;TP.lo=dy}}else{TP.lo=max(TP.lo,dy);if(dy<-.12&&dy<TP.lo-.5){TP.up=1;TP.hi=dy;TP.n++;K.tap=(K.tap||0)+1}} // any quick push up counts, without going back to the middle
   K.U=dy<-.62;K.D=dy>.62;
 }
-function padHome(){const s=$('stick').style;s.left=s.top=s.bottom='';stickTo(0,0);$('stick').classList.remove('live');TP.stick=null}
+function padHome(){const s=$('stick').style;s.left=s.top=s.bottom='';stickTo(0,0);K.P=false;$('stick').classList.remove('live');TP.stick=null}
 addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse')return;touchUI(true);
   if(G.mode!=='ride'||G.paused||e.target.closest('button'))return;e.preventDefault();
   if(e.clientX<innerWidth*.5){if(TP.stick!==null)return;
-    TP.stick=e.pointerId;TP.x=e.clientX;TP.y=e.clientY;TP.n=TP.up=TP.lo=TP.far=0;TP.t=performance.now();const el=$('stick'),r=el.offsetWidth/2;el.style.left=e.clientX-r+'px';el.style.top=e.clientY-r+'px';el.style.bottom='auto';el.classList.add('live')}
+    TP.stick=e.pointerId;K.P=true;TP.x=e.clientX;TP.y=e.clientY;TP.n=TP.up=TP.lo=TP.far=0;TP.t=performance.now();const el=$('stick'),r=el.offsetWidth/2;el.style.left=e.clientX-r+'px';el.style.top=e.clientY-r+'px';el.style.bottom='auto';el.classList.add('live')}
   else if(TP.jump===null){TP.jump=e.pointerId;K.S=true;$('jump').classList.add('live')}
 });
 addEventListener('pointermove',e=>{if(e.pointerId!==TP.stick)return;
@@ -449,7 +481,7 @@ function wipe(why){
 // he comes up behind the wave, inside the break, and has to get back out
 function recover(){
   R.dead=false;R.air=false;G.sub='over';G.slow=1;R.ot=1.3;R.swim=1;R.stroke=0;R.noS=true;R.prone=1;R.duck=0;R.charge=R.tube=R.lean=R.om=R.spin=R.fall=R.axe=0;R.vel=[0,2,-FLOW];R.n=[0,1,0];R.hd=PI/2+(random()<.5?-1:1)*rnd(.4,1.9);R.pz=R.px=0;
-  G.combo=0;G.mul=1;G.out=min(38,max(0,G.out)+(R.inside?24*R.hard:10)*S.out);if(S.ski){G.out=min(G.out,4);G.arm=max(G.arm,.7);SK.o=[-5,0,3];note('The jet ski has you','Straight back out past the break',2.2)}else note('Paddle back out','',1.8);away();nz('bandpass',500,1500,.55,.55);setTimeout(()=>{if(!R.dead&&!G.paused)nz('bandpass',1300,600,.6,.3)},700);setTimeout(()=>{if(!R.dead&&!G.paused)nz('bandpass',600,1500,.5,.34)},1350);nz('highpass',900,3000,.5,.5);
+  G.combo=0;G.mul=1;G.out=min(38,max(0,G.out)+(R.inside?24*R.hard:10)*S.out);if(S.ski){G.out=min(G.out,4);G.arm=max(G.arm,.7);note('Your driver is coming','Grab the sled',2.2)}else note('Paddle back out','',1.8);away();nz('bandpass',500,1500,.55,.55);setTimeout(()=>{if(!R.dead&&!G.paused)nz('bandpass',1300,600,.6,.3)},700);setTimeout(()=>{if(!R.dead&&!G.paused)nz('bandpass',600,1500,.5,.34)},1350);nz('highpass',900,3000,.5,.5);
 }
 function step(dt){
   pace();
@@ -478,14 +510,15 @@ function step(dt){
   }
   const want=clamp((K.L?1:0)-(K.R?1:0)+(K.ax||0),-1,1)*(S.mir?-1:1);
   R.st=damp(R.st,want,want?20:26,dt);R.idle=abs(want)<.1&&!K.U&&!K.D&&!K.S&&G.sub==='wave'?(R.idle||0)+dt:0;
-  taps(dt);const pad=K.U||R.dig>.12; // every tap of up is another hard stroke
+  taps(dt);const pad=K.U||K.P&&!K.D||R.dig>.12; // every tap of up is another hard stroke
   R.tuck=damp(R.tuck,K.U?1:0,6,dt);R.stall=damp(R.stall,K.D?1:0,7,dt);
   if(R.noS){K.rel=false;if(!K.S)R.noS=false}
-  R.dkT=K.D?(R.dkT||0)+dt:0;R.dk=K.D&&R.dkT<2?.45:max(0,R.dk-dt);if(K.D&&R.dkT>=2&&R.dkT-dt<2&&G.sub==='paddle'&&R.p[2]<40)note('Dived too early','Let go and push down again',1.4);R.sit=damp(R.sit,G.sub==='paddle'&&!R.dead&&(R.piv>0||!R.go&&!pad&&!K.D&&abs(R.st)<.2&&toGo()<14&&!R.lft&&R.p[2]>48)?1:0,R.sit>.5&&(R.go&&!(R.piv>0)||pad||K.D)?7:2.6,dt);
-  {const w=G.sub!=='wave'&&!R.dead&&hypot(R.pz||0,R.px||0)>.7;G.arm=clamp(G.arm+dt*(R.dead?-.09:w?-(1+.9*R.dig)*(1-.4*(R.rhy||0))/34:R.sit>.5?1/15:1/26),0,1-.38*sstep(120,1100,G.total));if(w&&G.arm<.18&&!G.armN){G.armN=1;note('Arms are tired','Sit and rest between waves')}if(G.arm>.6)G.armN=0}
+  R.dkT=K.D?(R.dkT||0)+dt:0;R.dk=K.D&&R.dkT<2?.45:max(0,R.dk-dt);if(K.D&&R.dkT>=2&&R.dkT-dt<2&&G.sub==='paddle'&&R.p[2]<40)note('Dived too early','Let go and push down again',1.4);R.sit=damp(R.sit,S.ski?SK.m===3&&G.sub!=='wave'&&!R.dead?1:0:G.sub==='paddle'&&!R.dead&&(R.piv>0||!R.go&&!pad&&!K.D&&abs(R.st)<.2&&toGo()<14&&!S.ski&&R.p[2]>48)?1:0,R.sit>.5&&(R.go&&!(R.piv>0)||pad||K.D)?7:2.6,dt);
+  {const w=G.sub!=='wave'&&!R.dead&&hypot(R.pz||0,R.px||0)>.7;G.arm=clamp(G.arm+dt*(R.dead?-.09:w?-(1+.9*R.dig)*(1-.4*(R.rhy||0))*(1-.62*(R.cru||0)*(R.rate>3.6?0:1))/34:R.sit>.5?1/15:1/26),0,1-.38*sstep(120,1100,G.total));if(w&&G.arm<.18&&!G.armN){G.armN=1;note('Arms are tired','Sit and rest between waves')}if(G.arm>.6)G.armN=0}
   R.wf=G.wet>.3?1.7:max(0,(R.wf||0)-(G.sub!=='wave'&&(R.swim||0)<.05?dt:0));
   R.swim=max(0,(R.swim||0)-dt/lerp(4.6,2.3,sstep(0,.7,G.arm)));
-  R.prone=damp(R.prone,G.sub==='wave'&&!(R.fo>0&&R.fo<1.1)||(G.sub==='over'&&R.ot<.7)||tow()>.45?0:1,G.sub==='wave'?lerp(3.1,5.5,sstep(.05,.6,G.arm)):4,dt);
+  R.fl=damp(R.fl||0,S.ski&&SK.m===0&&G.sub!=='wave'&&!R.dead&&tow()<.95?1:0,tow()?3.2:2.2,dt);if(S.ski)G.arm=1;
+  R.prone=damp(R.prone,G.sub==='wave'&&!(R.fo>0&&R.fo<1.1)||(G.sub==='over'&&R.ot<.7)||S.ski&&(SK.m===0||SK.m===3)?0:1,G.sub==='wave'?lerp(3.1,5.5,sstep(.05,.6,G.arm)):4,dt);
   if(G.sub!=='wave'&&!R.dead){sea(dt);K.rel=false;return}
   if(K.S&&!R.noS&&!R.air)R.charge=min(1,R.charge+dt*2.2);
   if(R.dead)return tumble(dt);
@@ -640,7 +673,7 @@ function addWaves(n,k0,gap,bs=0){
   let z=G.nb.length?G.nb[G.nb.length-1].z:0;const big=min(n,max(2,k0+floor(rnd(0,n-k0+.99))));
   for(let k=k0+(G.nb.length||k0>1?0:1);k<=n;k++){z-=(k===1?rnd(...S.lull):gap+rnd(0,88)*random())*FLOW/11;const hb=clamp(rnd(S.hb[0],S.hb[1])+((k===big?rnd(1.3,2.6):k===1?-.5:0)+min(1,G.sets*.15)+bs*1.7)*S.hb[1]/6.6,S.hb[2],S.hb[3])*S.sc[sec0()][6];G.nb.push({bs,z,k,n,hb,hk:thr(S.sc[sec0()])+rnd(-.07,.07),px:rnd(-S.px,S.px)+max(0,hb-S.hb[1])*4+bs*8})}
 }
-const newSet=()=>{G.sets++;G.crew=clamp((G.crew||0)+floor(rnd(-1,1.99)),S.tow?1:2,6);addWaves(S.n[floor(rnd(0,S.n.length-.01))],1,S.gap,G.sets>1&&random()<.24?1:0)};
+const newSet=()=>{G.sets++;G.crew=clamp((G.crew||0)+floor(rnd(-1,1.99)),S.tow?1:2,S.tow?3:6);addWaves(S.n[floor(rnd(0,S.n.length-.01))],1,S.gap,G.sets>1&&random()<.24?1:0)};
 const shoal=q=>{const r=q/max(1,FLOW/11);return r<0?1:lerp(.08,.74,sstep(240,90,r))+.26*sstep(80,26,r)}; // a swell is low out at sea and stands up as it reaches the reef
 // the peak runs along the wave as it comes in, timed to break beside the lineup. Further inside, it has already broken when it gets to you
 const peakAt=(z,px=G.px)=>G.lx-25+px+G.out*.95-.5*max(0,z-8);
@@ -706,12 +739,16 @@ const tireK=()=>lerp(.5,1,sstep(0,.4,G.arm))*lerp(1,.86,sstep(8,30,G.out)); // t
 // every tap of up is one pull of one arm: the arm goes with the tap, the board surges, and the faster the taps the harder he paddles
 const SG=[0,0]; // the surge of each stroke: the board jumps ahead, and the camera has to catch up
 function taps(dt){
-  const n=K.tap||0;K.tap=0;if(R.fo>0&&n)R.fp=min(1,(R.fp||0)+.24*n);if(G.sub==='wave'||G.sub==='falls'||R.dead){SG[0]=SG[1]=R.rhy=R.rhN=0;R.dig=R.rate=0;R.si=9;return}
+  let n=S.ski&&G.sub!=='wave'?0:K.tap||0;K.tap=0;
+  // on a phone a resting thumb is enough: he finds his own steady rhythm and keeps it. Taps on top of that are a sprint
+  const cruise=K.P&&!K.D&&!S.ski&&!R.dead&&(G.sub==='paddle'||G.sub==='over');R.cru=damp(R.cru||0,cruise?1:0,cruise?1.6:1.1,dt);
+  if(cruise){R.au=(R.au??.2)-dt;if(R.au<=0){R.au=.33;n++}}else R.au=.2;
+if(R.fo>0&&n)R.fp=min(1,(R.fp||0)+.24*n);if(G.sub==='wave'||G.sub==='falls'||R.dead){SG[0]=SG[1]=R.rhy=R.rhN=0;R.dig=R.rate=0;R.si=9;return}
   R.si=min(9,(R.si??9)+dt);const own=G.sub==='over'?sstep(1.4,2.2,R.ot)*sstep(.12,0,R.swim||0):1;
   if(n){
     // a steady beat lets every stroke add to the one before; mashing at random does not
     const ev=R.si<.75?1-min(1,abs(R.si-(R.gap||R.si))/max(R.si,.12)/.4):0;R.rhy=R.si<.75?clamp((R.rhy||0)+(ev>.35?.14*ev:-.12),0,1):0;R.gap=R.si<.75?lerp(R.gap||R.si,R.si,.5):0;
-    if(R.rhy>.95&&!R.rhN){R.rhN=1;note('In rhythm','Faster, and easier on the arms',1.3)}
+    if(R.rhy>.95&&!R.rhN&&!cruise){R.rhN=1;note('In rhythm','Faster, and easier on the arms',1.3)}
     SG[1]+=(3.4+2.4*(R.dig||0))*own*(1-(R.sit||0));
     R.rate=R.si>.9?1.8:lerp(R.rate||1.8,clamp(1/max(R.si,.05),1,6),.55);
     R.pz=(R.pz||0)+(R.go?1:-1)*.55*own*tireK()*min(1,R.si/.18)*(1-.7*(R.sit||0))*(R.piv>0?.2:1);R.si=0;
@@ -722,13 +759,14 @@ function taps(dt){
 }
 const tapping=()=>R.si<.65; // his arms follow the taps, not their own rhythm
 const armTurn=(dt,k)=>{R.stroke+=tapping()?max(0,(R.sT||0)-R.stroke)*(1-exp(-10*dt))*k:dt*k*2.9*sstep(.3,1.2,hypot(R.pz,R.px))*hypot(1,R.pz*.6)};
-const paddleV=()=>K.U||R.dig>.12?-2.1*tireK()*(1+.5*R.dig+.3*R.dig*(R.rhy||0)):K.D?0:-.04-.13*gust(); // the wind off the land carries him out
+const paddleV=()=>S.ski?0:K.U||K.P&&!K.D||R.dig>.12?-2.1*tireK()*(1+.5*R.dig+.3*R.dig*(R.rhy||0)+.45*(R.cru||0)):K.D?0:-.04-.13*gust(); // the wind off the land carries him out
+const ask=()=>{if(SK.call)return;SK.call=1;note('Driver knows',lateGo()?'This one is too close, you take the next':'You take the next wave',1.6)};
 function sea(dt){
-  R.air=false;R.spray=damp(R.spray,0,4,dt);R.lean=damp(R.lean,0,5,dt);R.crouch=damp(R.crouch,.5,5,dt);R.tube=damp(R.tube,0,6,dt);G.deep=0;R.slip=0;R.charge=0;
+  R.air=false;R.spray=damp(R.spray,0,4,dt);R.lean=damp(R.lean,0,5,dt);R.crouch=damp(R.crouch,S.ski?.78+.12*n1(G.t*6,3):.5,5,dt);R.tube=damp(R.tube,0,6,dt);G.deep=0;R.slip=0;R.charge=0;
   const p=R.p;let yaw=PI/2;
   if(G.sub==='over'){
     R.ot+=dt;const v=R.vel,own=sstep(1.4,2.2,R.ot)*sstep(.12,0,R.swim||0);
-    const sl=slant(),lift=S.ski&&toGo()>9&&own>.5,pv=paddleV();if(lift)R.lft=1;R.pz=damp(R.pz||0,own*(lift?-9:pv)*cos(sl),abs(pv)<.5&&R.pz<-.3&&!lift?.75:3,dt);R.px=damp(R.px||0,own*((lift?-9:min(0,pv+.3)*1.6)*sin(sl)-R.st*2*tireK()),3.5,dt);armTurn(dt,own*(1-R.duck));G.out=max(-12,G.out+(min(0,R.pz+.3)*1.6+(R.pz>-.5&&G.out<0?.35:0))*dt);
+    const sl=slant(),lift=S.ski&&SK.m===1&&own>.5,pv=paddleV();R.lft=lift?1:0;R.pz=damp(R.pz||0,own*(lift?-13*sstep(0,14,toGo())-1:pv)*cos(sl),abs(pv)<.5&&R.pz<-.3&&!lift?.75:lift?1.3:3,dt);R.px=damp(R.px||0,own*((lift?-13*sstep(0,14,toGo())-1:min(0,pv+.3)*1.6)*sin(sl)-(S.ski?0:R.st*2*tireK())),lift?1.6:3.5,dt);armTurn(dt,own*(1-R.duck));G.out=max(-5,G.out+(min(0,R.pz+.3)*1.6+(R.pz>-.5&&G.out<0?.35:0))*dt);
     v[0]=damp(v[0],lerp(.8,R.px,own),lerp(1.2,5,own),dt);v[2]=damp(v[2],-FLOW+R.pz,lerp(2.2,5,own),dt);v[1]-=GR*dt;
     const y0=p[1];for(let i=0;i<3;i++)p[i]+=v[i]*dt;
     const w=sea1(p[0],p[2]);
@@ -749,28 +787,41 @@ function sea(dt){
     return;
   }
   // paddling
+  if((K.S||K.rel)&&!R.noS&&S.ski){R.noS=true;if(R.go){if(!SK.rel&&SK.sl<.12)note('Not yet','Hold on until the wave lifts you',1.3);else SK.rel=1}else ask()}
+  if(S.ski&&K.U&&!R.go)ask();
   if((K.S||K.rel)&&!R.noS){R.go=!R.go;R.noS=true;R.piv=R.sit>.5?.75:0;nz('bandpass',700,1500,.3,.25)}
   R.piv=max(0,(R.piv||0)-dt);
   H=G.hb*shoal(p[2]);if(!G.called&&p[2]<140){G.called=true;note(G.bset?'Big set coming':'Set coming',G.bset?'It breaks further out':`${G.n} waves`)}
   let w=sea1(p[0],p[2]);
   const draw=w.front?1.5*sstep(.3,1.4,w.t)*sstep(4.2,2.4,w.t)*(R.go?.45:1)*H/7:0; // the wave drinks the water in front of it
-  const sl=R.go?0:slant(),lift=S.ski&&!R.go&&(toGo()>9||R.lft&&toGo()>3);R.lft=lift?1:0;const pull=lift?-9*cos(sl)*sstep(2,14,toGo())-.6:tow()?FLOW*.50*sstep(.1,2.6,R.goT)*sstep(175,115,p[2])*(1-.7*sstep(.22,.4,w.front?w.sl:0))+1:R.go?3.4*clamp(FLOW/9,.55,1)*tireK()*(1+.35*R.dig+.15*R.dig*(R.rhy||0))*lerp(1.06,.82,sstep(.6,1.5,gust()))*(1-.8*(R.piv>0)):paddleV()*cos(sl),flow=FLOW*(1-.4*clamp(w.y/H,0,1));
+  const sl=R.go?0:slant(),lift=S.ski&&SK.m===1;R.lft=lift?1:0;const pull=lift?(-13*sstep(0,14,toGo())-1)*cos(sl):S.ski?0:R.go?3.4*clamp(FLOW/9,.55,1)*tireK()*(1+.35*R.dig+.15*R.dig*(R.rhy||0)+.12*(R.cru||0))*lerp(1.06,.82,sstep(.6,1.5,gust()))*(1-.8*(R.piv>0)):paddleV()*cos(sl),flow=FLOW*(1-.4*clamp(w.y/H,0,1));
   const hill=R.go?1:1-.5*sstep(.25,1.1,w.sl),pv=pull<-.5?pull*hill:pull; // uphill is hard work
-  R.pz=damp(R.pz||0,pv,abs(pv)<abs(R.pz||0)&&pv*(R.pz||0)>=0&&(abs(pull)<.5||!tapping())?.75:3,dt);R.px=damp(R.px||0,R.go?(S.tow?.2:.8)+R.st*2.4*tireK():(lift?-9*sstep(2,14,toGo())-.6:min(0,paddleV()+.3)*1.6)*sin(sl)-R.st*2*tireK(),R.st||R.go||R.ret?3:.9,dt);
-  p[2]+=(R.pz*(1+.17*sin(R.stroke*2)*(1-R.sit))-draw-flow+(R.go&&w.front?max(0,w.sl)*6*sstep(.5,1,(R.goT||0)/needT()):0))*dt;p[0]+=R.px*dt;R.x=p[0];
-  G.out=max(-12,G.out+(min(0,R.pz+.3)*1.6+(R.pz>-.5&&G.out<0?.35:0))*dt);G.xb=peakAt(p[2]);
+  R.pz=damp(R.pz||0,pv,abs(pv)<abs(R.pz||0)&&pv*(R.pz||0)>=0&&(abs(pull)<.5||!tapping())?.75:3,dt);R.px=damp(R.px||0,S.ski?(lift?(-13*sstep(0,14,toGo())-1)*sin(sl):-R.st*3+(w.front&&p[2]<80&&R.x-peakAt(8)<17?5:0)):R.go?.25+R.st*2.4*tireK():min(0,paddleV()+.3)*1.6*sin(sl)-R.st*2*tireK(),R.st||R.go||R.ret?3:.9,dt);
+  if(tow()){ // the driver reads the wave: in with the swell a little behind the peak, letting it catch up, then across in the direction it breaks
+    const z=p[2],r=sstep(.5,3.4,R.goT);if(z>TZ()||SK.len<8)R.goT=min(R.goT,.45);SK.s=clamp(SK.s+R.st*7*dt*r,-10,12);
+    const xt=peakAt(8)+17+.4*G.hb+SK.s-7*sstep(100,62,z)*sstep(20,46,z)+9*sstep(34,14,z),vz=r*(FLOW-clamp(z*.125,3,FLOW));
+    R.px=damp(R.px,r*clamp((xt-R.x)*.8,-3.5,9),2.2,dt);R.pz=damp(R.pz,vz,4,dt);SK.dz=lerp(-flow,vz-FLOW,r);SK.sl=w.front?w.sl:0
+  }else SK.sl=0;
+  p[2]+=(tow()?SK.dz:R.pz*(1+.17*sin(R.stroke*2)*(1-R.sit))-draw-flow+(R.go&&w.front?max(0,w.sl)*6*sstep(.5,1,(R.goT||0)/needT()):0))*dt;p[0]+=R.px*dt;R.x=p[0];
+  G.out=max(-5,G.out+(min(0,R.pz+.3)*1.6+(R.pz>-.5&&G.out<0?.35:0))*dt);G.xb=peakAt(p[2]);
   armTurn(dt,1-R.sit);
   w=sea1(p[0],p[2]);p[1]=p[1]>w.y?w.y+(p[1]-w.y)*exp(-7*dt):min(w.y,p[1]+15*dt);R.t=w.t; // under the lip you go through it, not up it
   R.d=w.d;R.v=hypot(R.pz,R.px)+(R.go?max(0,w.sl)*7:0);
-  yaw=R.go?(tow()?-.52:-1.15)+R.st*.55:PI/2+sl+R.st*(K.U?.6:1.2);settle(w,yaw,dt,R.piv>0?5.2:R.go?3.6:4);
+  yaw=S.ski?atan2(-SK.o[2],SK.o[0])+(tow()>1?R.st*.35:0):R.go?-1.15+R.st*.55:PI/2+sl+R.st*(K.U?.6:1.2);if(S.ski){R.hd=atan2(sin(R.hd),cos(R.hd));const d=yaw-R.hd;yaw=R.hd+atan2(sin(d),cos(d))}settle(w,yaw,dt,R.piv>0?5.2:R.go?3.6:4);
   if(!R.go||w.sl<.42)R.lift=0;R.goT=R.go?(R.goT||0)+dt*(1+.5*R.dig):0;const ready=R.goT>needT(); // turned round and up to speed
-  if(R.go&&ready&&w.front&&w.sl>.42&&w.t<6.6&&(R.lift=(R.lift||0)+dt)>lerp(.03,.55,sstep(4.5,9.5,G.hb))+.12*sin(G.p1)){ // it has you
+  if(tow()&&w.front&&tow()<2&&w.sl>.3){R.go=false;SK.m=2;note('Too late','Your driver lets this one go',1.6);return}
+  if(tow()&&w.front){ // he lets go when he feels the wave push. Too early and he sinks, too late and the driver has to leave him there
+    if(w.sl>.16&&!SK.n){SK.n=1;SK.w=0;note('It has you','Let go of the rope',1.5)}if(w.sl>.45)SK.w=(SK.w||0)+dt;
+    if((SK.rel&&w.sl>.28||SK.w>1.1||w.t>4.6)&&w.t>2.1&&w.t<7&&w.d>3.5&&w.d<75){const v=hypot(R.px,FLOW),h=clamp(R.hd,-1.2,-.35);SK.call=0;takeoff(w);R.dir=R.hd=h;R.prone=0;R.v=clamp(v/KV,8.5,21);return}
+  }
+  if(!S.ski&&R.go&&ready&&w.front&&w.sl>.42&&w.t<6.6&&(R.lift=(R.lift||0)+dt)>lerp(.03,.55,sstep(4.5,9.5,G.hb))+.12*sin(G.p1)){ // it has you
     if(w.d<3.5){grabFoam(w);return}
-    if(w.d<40){takeoff(w);return}
+    if(w.d<58){takeoff(w);return}
+    if(R.lift>1.2){R.go=false;R.lift=0;note('Too far down the line','The wave rolls under you there',1.6);return}
   }
   if((!w.front||w.t>7.4)&&R.go&&w.d<9){wipe('Turned too deep, and the lip landed on you.');return}
   // white water, or the lip itself, about to land on him
-  if(w.front)R.ft=w.t;const lip=!(R.go&&ready)&&w.d>=5&&w.d<16&&(w.t>3.5||!w.front); // under the lip the crest is already overhead, so also when it has passed him
+  if(w.front)R.ft=w.t;const lip=!(R.go&&ready)&&!(S.ski&&(SK.m===1||SK.m===3))&&w.d>=5&&w.d<16&&(w.t>3.5||!w.front); // under the lip the crest is already overhead, so also when it has passed him
   if(lip||w.d<5&&w.front&&p[2]<max(lut(w.d,3)[0],lut(w.d,9)[0])+.6){
     if(R.dk>0&&!R.go){G.arm=max(0,G.arm-.05-.012*H);G.out=min(50,G.out+clamp((H-2),2,5));G.sub='over';R.ot=1.3;R.duck=1;R.vel=[0,0,-7];G.wet=.75;G.trauma=.5;burst(p,70,6);thump(.45);note('Duck dive','',1.2)}
     else if(lip){G.sub='falls';R.ot=0;R.duck=0;R.t=min(R.ft||3.5,6);note('Over the falls','',1.6);whoosh()}
@@ -816,8 +867,8 @@ function camera(dt){
   const sky=R.air&&!R.dead?R.lipAir*sstep(.05,.3,R.airT):0;if(sky>0){o[2]+=sky*5.5;o[1]-=sky*2.2;o[0]+=sky*.8}
   const L=add(add([9-3.5*sky,.5,0],R.T,sin(dir)*2.6),up,-.2),wet=G.sub!=='wave'||R.dead&&G.deadT>.8;
   if(wet&&G.sub==='falls'){const y=R.p[1];o[0]=-3.5;o[1]=2.4-y*.75;o[2]=10;L[0]=.6;L[1]=-.2*y;L[2]=-1}
-  else if(wet){const pw=cam.pw=damp(cam.pw||0,R.dead?0:R.dig||0,2.2,dt),back=tow()?[-6.6,2.9,1.2]:R.go?[-6+2.3*pw,2.3-.95*pw,2.2-.7*pw]:G.sub==='over'&&R.ot<.55?[-5.5,2.6,2]:[-1.2+.35*pw,2.1-.95*pw,6.2-2.9*pw],to=tow()?[8,.6,.6]:R.go?[8,.2,-1.5]:G.sub==='over'&&R.ot<.55?[7,0,-6]:[1.5,.9,-12];const ca=cam.sl=damp(cam.sl||0,R.dead||R.go||G.sub==='over'&&R.ot<1.4?0:slant()*.8,1.6,dt),C=cos(ca),Z=sin(ca);for(const[s,q]of[[back,o],[to,L]]){q[0]=s[0]*C+s[2]*Z;q[1]=s[1];q[2]=s[2]*C-s[0]*Z}}else cam.sl=0;
-  cam.ease=damp(cam.ease||7.5,wet?2.6:R.air?5:7.5,wet?20:1.6,dt);
+  else if(wet){const pw=cam.pw=damp(cam.pw||0,R.dead?0:R.dig||0,2.2,dt),back=tow()?[-6.6,2.9,1.2]:R.go?[-6+2.3*pw,2.3-.95*pw,2.2-.7*pw]:G.sub==='over'&&R.ot<.55?[-5.5,2.6,2]:[-1.2+.35*pw,2.1-.95*pw,6.2-2.9*pw],to=tow()?[8,.6,.6]:R.go?[8,.2,-1.5]:G.sub==='over'&&R.ot<.55?[7,0,-6]:[1.5,.9,-12];if(S.ski&&!R.dead){const t=tow();if(t>.5){const q=cam.ta=damp(cam.ta??.1,.45*clamp(SK.a||0,-.3,1.5)*(1-.75*sstep(.10,.36,SK.sl)),1.8,dt),C=cos(q),Z=sin(q);[[back,-8.4,3.3,1.6],[to,9,.5,.2]].forEach(([v,f,u,r])=>{v[0]=f*C-r*Z;v[1]=u;v[2]=f*Z+r*C})}else{cam.ta=.2;if(SK.m===0||SK.m===3){back[0]=-3.8;back[1]=2.3;back[2]=6.6;to[0]=3.4;to[1]=.6;to[2]=-9}else if(SK.m===1){back[1]=2.9;back[2]=8.6}}}const ca=cam.sl=damp(cam.sl||0,R.dead||R.go||G.sub==='over'&&R.ot<1.4?0:slant()*.8,1.6,dt),C=cos(ca),Z=sin(ca);for(const[s,q]of[[back,o],[to,L]]){q[0]=s[0]*C+s[2]*Z;q[1]=s[1];q[2]=s[2]*C-s[0]*Z}}else cam.sl=0;
+  cam.ease=damp(cam.ease||7.5,wet?(S.ski&&G.sub==='paddle'&&!R.dead?tow()?lerp(.25,2.4,sstep(.4,2.6,tow())):lerp(.4,2.2,sstep(0,1.6,cam.sk=(cam.skm===SK.m?cam.sk||0:0)+dt)):2.6):R.air?5:7.5,wet?20:1.6,dt);cam.skm=SK.m;
   const q=cam.init?1:1-exp(-cam.ease*dt);
   // offsets are smoothed, not positions, so speed never makes the camera fall behind
   const base=R.dead?[R.p[0],max(R.p[1],.4),R.p[2]]:R.p;
@@ -873,6 +924,8 @@ function sound(){
   if(live&&R.dead&&G.wet>.5&&T>(au.beat||0)){au.beat=T+lerp(.8,.5,sstep(.5,3.5,G.deadT));hitS(70,42,.16,.75);setTimeout(()=>{if(R.dead)hitS(60,38,.15,.5)},170)} // only his own heart down there
   au.ear=G.wet>.4?1:max(0,(au.ear||0)-(T-(au.lt||T))*.42);au.lt=T;
   set(au.hum.g.gain,on*run*sstep(15,26,v)*.26);set(au.hum.f.frequency,90+v*6.5,.1); // the fins start to sing
+  if(S.ski&&!au.eng){const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.Q.value=2;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(au.lp);o.start();o2.start();au.eng={o,o2,f,g}}
+  if(au.eng){const q=min(1,SK.sp/18),d=hypot(SK.o[0],SK.o[2]),b=46+95*q+4*n1(T*5,3);set(au.eng.o.frequency,b,.12);set(au.eng.o2.frequency,b*.503,.12);set(au.eng.f.frequency,260+1100*q,.1);set(au.eng.g.gain,live&&S.ski?(.035+.075*q)/(1+(d/14)**2)*wet:0,.1)}
   set(au.echo.gain,R.dead?0:R.tube*.28,.15);
   if(live&&!R.dead&&!R.air&&G.wet<.1&&T>(au.slap||0)){au.slap=T+rnd(.35,1.7)/CH*(wave?.6:1);nz('lowpass',rnd(700,1300),180,.13,(wave?.10+.012*v:.17)*CH)} // chop slapping the bottom of the board
   if(live&&!R.dead&&T>(au.hoot||0)&&G.crew){const by=wave&&PAL.some(b=>b.i<G.crew&&hypot(b.x-R.p[0],b.z-R.p[2])<26);if(by||R.claim>1.2){au.hoot=T+rnd(7,14);for(let i=0;i<(R.claim>1.2?3:1);i++)hoot(T+.15+i*.42,rnd(.10,.16))}}
@@ -1274,12 +1327,12 @@ function rig(dt){
   let X=norm(sub([1,0,0],U.map(c=>c*U[0]))),Y=norm(cross(U,X)).map(c=>-c); // Y: up the face
   if(R.dead||dot(Y,R.T)<0)Y=Y.map(c=>-c);
   let F=add(X.map(c=>c*cos(ang)),Y,sin(ang));
-  const bob=R.air?0:n1(G.t*9,2)*.02*R.v/20+(G.sub==='paddle'?.035*n1(G.t*1.2,23)+.05*(R.dig||0)+clamp(SG[0]*.22,-.05,.09):0),nose=.16*R.sit+.26*sstep(0,.3,R.piv||0)*R.sit+(-.35*R.duck)+(R.air?.32*clamp(R.vel[1]*.12,-1,1):.05+.12*R.stall-.08*R.tuck+(R.dead||G.sub!=='wave'?0:.20*sstep(10.5,6.5,R.v)*min(1,abs(R.om)))+bob);
+  const bob=R.air?0:n1(G.t*9,2)*.02*R.v/20+(G.sub==='paddle'?.035*n1(G.t*1.2,23)+.05*(R.dig||0)+clamp(SG[0]*.22,-.05,.09):0),fl=R.dead?0:sstep(0,1,R.fl||0),ab=R.dead||!SK.fr?0:sstep(0,1,R.ab||0),nose=.62*fl+(1-ab)*.16*R.sit+.26*sstep(0,.3,R.piv||0)*R.sit+(-.35*R.duck)+(R.air?.32*clamp(R.vel[1]*.12,-1,1):.05+.12*R.stall-.08*R.tuck+(R.dead||G.sub!=='wave'?0:.20*sstep(10.5,6.5,R.v)*min(1,abs(R.om)))+bob);
   let S=norm(cross(F,U));F=norm(add(F,U,nose));U=norm(cross(S,F));
   R.rock=damp(R.rock||0,!R.dead&&G.sub!=='wave'&&!R.air?((.075+.05*R.sit)*n1(G.t*1.5,5)+.03*n1(G.t*3.7,11)+.12*sstep(6,28,G.out)*n1(G.t*3.1,37))*lerp(.8,1.25,clamp(CH-.5,0,1)):0,5,dt);
   const chat=R.dead||R.air||G.sub!=='wave'?0:sstep(18,26,R.v)*(.045*sin(G.t*47)+.03*sin(G.t*71+1))*(.5+.5*n1(G.t*3,41)); // near its limit it starts to chatter
   const roll=R.lean*(R.air||R.lean<0?.62:.76)+R.rock+chat;S=rotAx(S,F,-roll);U=cross(S,F);
-  let O=add(R.p,U,(R.adr>0&&!R.dead?.55*sin(PI*R.adr/.55):0)+(R.air?.05:.07+.09*abs(R.lean)));
+  let O=add(R.p,U,(R.adr>0&&!R.dead?.55*sin(PI*R.adr/.55):0)+(R.air?.05:.07+.09*abs(R.lean))-.22*fl+(R.dead?0:.30*SK.k*(S.ski?1:0)));
   const T=G.deadT||0,kd=R.dead?sstep(0,.28,T):0,ub=R.dead?sstep(1,1.7,T):0;
   if(!R.dead)pose.l=[O,F,U,S];
   if(R.dead){const kb=sstep(0,.55,T);const up=sstep(.9,1.7,T)*(1-sstep(-zUp()+.7*H,-zUp(),R.p[2]));O=add(O,[(-1.7+.7*sin(T*2.1))*kb,(.5+.4*sin(T*2.9))*kb,(1+.7*cos(T*1.6))*kb]);
@@ -1289,6 +1342,7 @@ function rig(dt){
   const tail=bA(-.93,.06,0);
   // the rider: rides in the board's frame until he falls, then tumbles in his own
   if(R.dead){const l=pose.l,fx_=R.fx||[1,.4,.3,4.4],ax=norm(add(add(l[3].map(v=>v*fx_[0]),l[1],fx_[1]),l[2],fx_[2])),a=-fx_[3]*(min(T,1.3)+.25*max(0,T-1.3));F=rotAx(l[1],ax,a);U=rotAx(l[2],ax,a);S=cross(F,U);O=add(mix3(add(R.p,l[2],.75),add(R.p,[0,.35,0]),kd),U,-.75)}
+  if(ab>.001){const f=SK.fr,c=add(add(add(R.p,f[0]),f[1],-.68),f[2],.66);O=add(mix3(O,c,ab),U,.35*sin(ab*PI));F=norm(mix3(F,f[1],ab));U=norm(mix3(U,f[2],ab));S=norm(cross(F,U));U=cross(S,F)} // up on the seat behind the driver, the board stays on the sled
   const at=(f,u,s)=>add(add(add(O,F,f),U,u),S,s),neg=v=>v.map(x=>-x),nS=neg(S),mx=(l)=>norm(l.reduce((a,[v,k])=>add(a,v,k),[0,0,0]));
   const air=R.air?1:0,at0=R.airT||0,hang=air*sstep(.10,.32,at0)*(1-sstep(.62,.95,at0)),tb=clamp(R.tube,0,1),pr=R.prone;
   // weight arrives late: the body is sprung against the board
@@ -1307,6 +1361,8 @@ function rig(dt){
   if(kd>0){hip=mix3(hip,at(-.05,.62,.05),kd);sd=mx([[sd,1-kd],[U,.55*kd],[S,-.45*kd*sin(T*5+1)],[F,(.75+.2*sin(T*6))*kd]]);f1=mix3(f1,at(.26+.16*sin(T*9),.16+.12*cos(T*7),-.26),kd);f2=mix3(f2,at(-.42+.2*sin(T*8+2),.04+.16*sin(T*6),.24),kd);if(ub>.001){f1=mix3(f1,at(.10,.20+.04*sin(T*3),-.10),ub);f2=mix3(f2,at(-.10,.16+.04*sin(T*2.6),.12),ub);sd=mx([[sd,1-ub],[U,.72*ub],[F,.55*ub]])}}
   if(pr>.002){hip=add(mix3(hip,at(-.31,.155,0),pb),U,.20*sin(pb*PI));sd=mx([[sd,1-pb],[F,.985*pb],[U,.20*pb]]);f1=mix3(f1,at(-1.12,.115,.075),pf);f2=mix3(f2,at(-1.14,.115,-.075),pf);fc=mix3(fc,neg(U),pb);pz=mix3(pz,neg(U),pb)}
   pose.kk=damp(pose.kk||0,R.go&&!R.dead?1:0,8,dt);if(pf>.5&&pose.kk>.01){const q=R.stroke*2.6;f1=add(f1,U,(.10+.13*sin(q))*pose.kk);f2=add(f2,U,(.10-.13*sin(q))*pose.kk)}
+  const tw=S.ski&&SK.m===0&&!R.dead&&G.sub!=='wave'?1-pb:0;if(tw>.01){const q=tw*(1-fl);hip=add(add(hip,F,-.15*q),U,-.05*q);sd=mx([[sd,1],[F,-.42*q]]);
+    if(fl>.001){hip=mix3(hip,at(-.46,-.16,.34),fl);sd=mx([[sd,1-fl],[U,.93*fl],[S,.16*fl],[F,.10*fl]]);fc=mix3(fc,add(F.map(x=>x*.9),S,-.5),fl);pz=mix3(pz,add(F.map(x=>x*.7),S,-.7),fl)}} // floating: he sits back in the water with his feet in the straps
   const du=R.dead?0:sstep(.05,.6,R.duck||0);if(du>.001){hip=add(hip,U,.10*du);sd=mx([[sd,1],[U,.22*du]]);f1=mix3(f1,at(-.86,.13,.10),du);f2=add(f2,U,.30*du)} // arms straight, one knee on the tail, the other leg up
   const si=R.dead?0:R.sit,sb=sstep(0,1,si),gasp=G.sub==='wave'?0:1-sstep(.1,.75,G.arm),br=n1(G.t*.9,3)*.03+.075*gasp*sin(G.t*7.2);
   if(sb>.001){hip=mix3(hip,at(-.27,.165,0),sb);sd=mx([[sd,1-sb],[U,.97*sb],[F,(-.10+br+.34*(pose.rs||0)-.34*(pose.hw||0)*(1-(pose.rs||0)))*sb]]);f1=mix3(f1,at(.12+.10*sin(G.t*2.1),-.36,.33+.05*cos(G.t*2.1)),sb);f2=mix3(f2,at(.06-.10*sin(G.t*2.1+.6),-.38,-.33-.05*cos(G.t*2.1+.6)),sb);fc=mix3(fc,F,sb);pz=mix3(pz,F,sb)}
@@ -1345,9 +1401,9 @@ function rig(dt){
     const hold=q=>at(.05,.10,q*.42);w1=mix3(w1,mix3(st(a1,1),hold(1),sstep(.15,.6,pose.tn)),ph);w2=mix3(w2,mix3(st(a2,-1),hold(-1),sstep(.15,.6,-pose.tn)),ph); // turning: one arm sweeps, the other steadies
     p1=mx([[p1,1-ph],[U,(.5+.5*sin(a1))*ph],[S,.95*ph],[F,-.5*pose.pl*ph]]);p2=mx([[p2,1-ph],[U,(.5+.5*sin(a2))*ph],[S,-.95*ph],[F,-.5*pose.pl*ph]]);
     palm=[a1,a2].map((a,i)=>mx([[palm[i],1-ph],[U,-ph],[F,-.7*ph*max(0,-sin(a))*(1-pose.pl)]]))}
-  {const tw=tow()?1-pb:0;if(tw>.01){const e=add(add(chest,F,.52),U,-.16);w1=mix3(w1,add(e,S,.07),tw);w2=mix3(w2,add(e,S,-.07),tw)}pose.hand=mix3(w1,w2,.5)} // both hands on the tow handle
+  {const sk=S.ski&&!R.dead?SK.k*ph:0;if(sk>.01){w1=mix3(w1,at(.66,.14,.40),sk);w2=mix3(w2,at(.66,.14,-.40),sk)}if(tw>.01){const e=add(add(chest,F,.50),U,-.14+.10*fl);w1=mix3(w1,add(e,S,.07),tw);w2=mix3(w2,add(e,S,-.07),tw)}pose.hand=mix3(w1,w2,.5)} // both hands on the tow handle
   if(sb>.001){w1=mix3(w1,at(.10,.27+br*.3,.19),sb);w2=mix3(w2,at(.13,.26+br*.3,-.18),sb);p1=mx([[p1,1-sb],[S,.8*sb],[U,-.4*sb],[F,-.4*sb]]);p2=mx([[p2,1-sb],[S,-.8*sb],[U,-.4*sb],[F,-.4*sb]])}
-  if(sb>.001){const hw=pose.hw=damp(pose.hw||0,n1(G.t*.33,83)>.2?1:0,3,dt),rs=pose.rs=damp(pose.rs||0,G.sub==='paddle'&&R.p[2]<105&&!R.go?1:0,3,dt);{const lb=hw*sb*(1-rs);w1=mix3(w1,at(-.60,.10,.20),lb);w2=mix3(w2,at(-.60,.10,-.20),lb)}w1=mix3(w1,at(.20,.13,.25),rs*sb);w2=mix3(w2,at(.20,.13,-.25),rs*sb)}
+  if(sb>.001){const hw=pose.hw=damp(pose.hw||0,n1(G.t*.33,83)>.2?1:0,3,dt),rs=pose.rs=damp(pose.rs||0,G.sub==='paddle'&&R.p[2]<105&&!R.go?1:0,3,dt);{const lb=hw*sb*(1-rs);w1=mix3(w1,at(-.60,.10,.20),lb);w2=mix3(w2,at(-.60,.10,-.20),lb)}w1=mix3(w1,at(.20,.13,.25),rs*sb);w2=mix3(w2,at(.20,.13,-.25),rs*sb);if(ab>.01){w1=mix3(w1,at(.16,.50,.21),ab);w2=mix3(w2,at(.16,.50,-.21),ab)}}
   pose.wf=damp(pose.wf||0,!R.dead&&G.sub!=='wave'&&R.wf>.1&&R.wf<1.4&&(sb>.5||pose.pl>.6)&&sw<.1?1:0,9,dt);if(pose.wf>.01){const q=.05*sin(G.t*9);w2=mix3(w2,add(add(pose.head,pose.lk,.15),U,q),pose.wf);p2=mx([[p2,1],[S,-.6*pose.wf],[U,-.5*pose.wf]])} // wipes the water out of his eyes
   if(sw>.001){w1=mix3(w1,at(.16,.10,.02),sw);w2=mix3(w2,at(-.20,.10,.06),sw);p1=mx([[p1,1-sw],[S,.6*sw],[F,.5*sw],[U,.2*sw]]);p2=mx([[p2,1-sw],[S,.6*sw],[F,-.5*sw],[U,.2*sw]])}
   [[s1,w1,p1,-1],[s2,w2,p2,1]].forEach(([s,w,p,x],i)=>{const b=5+9*i,rd=[x*A45,-A45,0],[e,g]=ik(s,w,.28,.26,p),ua=norm(sub(e,s)),fa=norm(sub(g,e)),z=neg(p),RB=fr(rd,[0,0,1]),er=[x*armAt(.28)[0],armAt(.28)[1],0];
@@ -1569,16 +1625,17 @@ function hud(dt){
     else $('ctext').textContent=R.d<-1?'Too deep, get out':R.tube>.5?'In the barrel '+G.tubeT.toFixed(1)+'s':S.sc[G.si][0]}
   const live=G.mode==='ride'&&!G.paused;if(live!==G.pads)pads(G.pads=live);
   if(live)$('jump').firstElementChild.style.transform=`scale(${R.charge})`;
-  const tch=document.body.classList.contains('touch'),at=R.x-peakAt(8)+wob(R.x),inside=G.sub==='paddle'&&at<5,far=R.p[2]>(inside?75:105),up=tch?'Push up':'<b>↑</b>',dn=tch?'Pull down':'<b>↓</b>',hint=!live||R.dead||G.sub!=='paddle'?'':tow()?(tch?'Hold on, the ski is pulling you in. Steer with your left thumb, <b>Turn back</b> to let go':'Hold on, the ski is pulling you in. <b>←</b> <b>→</b> to steer, <b>Space</b> to let go'):R.go?(tch?'<b>Turn back</b> to face the waves again, tap your left thumb to paddle harder':'<b>Space</b> to turn back to the waves, tap <b>↑</b> to paddle harder'):far?(R.lft?'The ski is taking you back to the lineup':toGo()>6?(tch?'Push up to paddle back to the lineup, tap your left thumb to go faster':'<b>↑</b> to paddle back to the lineup, tap it to go faster'):G.k===1&&R.p[2]>140?'Flat for now. Wait for the next set':''):inside?dn+' just before the white water hits, to duck dive. Or '+(tch?'<b>Go</b>':'<b>Space</b>')+' to turn and grab the foam':at<17?(tch?'Breaking right on you. <b>Go</b> to catch it, push '+(S.mir?'left':'right')+' to get clear, pull down at the last moment to duck dive':'Breaking right on you. <b>Space</b> to catch it, <b>'+(S.mir?'←':'→')+'</b> to get clear, <b>↓</b> at the last moment to duck dive'):(tch?'<b>Go</b>':'<b>Space</b>')+(S.tow?' to grab the tow rope. ':' to turn and catch it. ')+up+' to paddle over it and wait.';
-  if(G.mode==='ride')$('speed').style.visibility=R.dead||G.sub!=='wave'&&(G.sub!=='paddle'||R.sit>.5)?'hidden':'';
+  const tch=document.body.classList.contains('touch'),at=R.x-peakAt(8)+wob(R.x),inside=G.sub==='paddle'&&at<5,far=R.p[2]>(inside?75:105),up=tch?'Hold your left thumb':'<b>↑</b>',dn=tch?'Pull down':'<b>↓</b>',hint=!live||R.dead||G.sub!=='paddle'?'':S.ski&&SK.m===2?'Stay there, your driver is coming':S.ski&&SK.m===1?'Hold on to the sled':tow()?(R.goT<.5?'Hold the rope, here it comes':SK.sl>.16?(tch?'<b>Let go</b> now':'<b>Space</b> to let go'):tch?'Hold on. Left thumb to swing behind the ski':'Hold on. <b>←</b> <b>→</b> to swing behind the ski'):S.ski?(SK.call?(lateGo()?'Too close. You take the next one':'Your driver is watching for your wave'):(tch?'<b>Go</b>':'<b>Space</b>')+' to tell your driver you want the next wave'):R.go?(tch?'<b>Turn back</b> to face the waves again, hold your left thumb to paddle harder':'<b>Space</b> to turn back to the waves, tap <b>↑</b> to paddle harder'):far?(R.lft?'The ski is taking you back to the lineup':toGo()>6?(tch?'Hold your left thumb to paddle back to the lineup. Tap to sprint':'<b>↑</b> to paddle back to the lineup, tap it to go faster'):G.k===1&&R.p[2]>140?'Flat for now. Wait for the next set':''):inside?dn+' just before the white water hits, to duck dive. Or '+(tch?'<b>Go</b>':'<b>Space</b>')+' to turn and grab the foam':at<17?(tch?'Breaking right on you. <b>Go</b> to catch it, push '+(S.mir?'left':'right')+' to get clear, pull down at the last moment to duck dive':'Breaking right on you. <b>Space</b> to catch it, <b>'+(S.mir?'←':'→')+'</b> to get clear, <b>↓</b> at the last moment to duck dive'):(tch?'<b>Go</b>':'<b>Space</b>')+' to turn and catch it. '+up+' to paddle over it and wait.';
+  if(G.mode==='ride')$('speed').style.visibility=R.dead||G.sub!=='wave'&&(G.sub!=='paddle'||R.sit>.5||S.ski&&!R.go&&SK.m!==1)?'hidden':'';
   if(hint!==G.hint)$('hint').innerHTML=G.hint=hint;
-  const jl=G.sub==='wave'?'Launch':R.go?'Turn back':'Go';if(jl!==G.jl)$('jump').lastElementChild.textContent=G.jl=jl;
+  const jl=G.sub==='wave'?'Launch':R.go?(S.ski?'Let go':'Turn back'):S.ski&&SK.call?'Waiting':'Go';if(jl!==G.jl)$('jump').lastElementChild.textContent=G.jl=jl;
+  const sl_=G.sub==='wave'||S.ski||R.dead||TP.stick!==null?'':'Paddle';if(sl_!==G.stl)$('stick').lastElementChild.textContent=G.stl=sl_;$('stick').style.scale=K.P&&G.sub!=='wave'?1+clamp(SG[0]*.35,-.06,.12):1; // the ring beats with his strokes
   G.msg-=dt;const m=$('pop');m.style.opacity=G.paused?0:clamp(G.msg*2.5,0,1);m.style.transform=`scale(${1+.35*max(0,G.msg-1.55)/.15})`;
 }
 function tick(dt){
   size();
   if(!G.paused){
-    morph(dt);const e=dt*G.slow,n=max(1,Math.ceil(e*120));for(let i=0;i<n;i++)step(e/n);others(e);
+    morph(dt);const e=dt*G.slow,n=max(1,Math.ceil(e*120));for(let i=0;i<n;i++)step(e/n);others(e);skiMove(e);
     camera(dt);if(!surfDbg.dry){rig(dt);fx(e)}
   }
   hud(dt);
