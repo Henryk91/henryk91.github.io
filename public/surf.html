@@ -28,11 +28,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 kbd{font:inherit;font-weight:700;margin-right:7px}
 #go{font:inherit;font-weight:700;font-size:23px;color:#0b1a1c;background:#eef3ee;border:0;padding:13px 25px;margin-top:28px;align-self:flex-start;cursor:pointer}
 #again{font:inherit;font-weight:500;font-size:18px;color:#eef3ee;background:none;border:0;padding:12px 0;margin-top:6px;align-self:flex-start;cursor:pointer;text-decoration:underline;text-underline-offset:4px}#again:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
-#spots{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:26px}
-#spots button{font:inherit;font-weight:700;font-size:21px;color:#eef3ee;background:rgba(5,24,28,.5);border:2px solid transparent;padding:9px 16px;min-height:44px;cursor:pointer}
-#spots button:hover{background:rgba(5,24,28,.8)}#spots button[aria-pressed=true]{border-color:#eef3ee;background:rgba(5,24,28,.8)}#spots button:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
+#spots{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:26px}
+#spots label{display:flex;flex-direction:column;gap:5px;font-size:17px;font-weight:500}
+#spots select{font:inherit;font-weight:700;font-size:21px;color:#eef3ee;background-color:rgba(5,24,28,.72);border:2px solid #eef3ee;border-radius:0;padding:9px 40px 9px 14px;min-height:48px;min-width:240px;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#eef3ee 50%),linear-gradient(-45deg,transparent 50%,#eef3ee 50%);background-size:8px 8px;background-position:right 22px center,right 14px center;background-repeat:no-repeat}
+#spots option,#spots optgroup{background:#0b2226;color:#eef3ee}#spots select:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
 #menu #spot{margin-top:12px;font-size:19px}#spot b{font-weight:700}#menu.pz #spots,#menu.pz #spot{display:none}
-.touch #spots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.touch #spots button{font-size:18px;padding:8px}.touch #menu #spot{font-size:17px;margin-top:10px;line-height:1.35;min-height:5.4em}
+.touch #spots{gap:10px;margin-top:18px}.touch #spots label{flex:1 1 150px;font-size:16px}@media (max-width:480px){.touch #spots label{flex:1 1 100%;flex-direction:row;align-items:center}.touch #spots label select{flex:1}.touch #spots label{gap:10px}.touch #spots{gap:8px}.touch #brk{margin-left:52px}}.touch #spots select{font-size:18px;min-width:0;width:100%}.touch #menu #spot{font-size:17px;margin-top:10px;line-height:1.35;min-height:5.4em}
 #go:hover{background:#fff}#go:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
 /* ---- phones and tablets */
 html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -60,7 +61,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
 .touch.paused #speed,.touch.paused #curl{opacity:0}
 .touch #go{padding:15px 28px;margin-top:22px}
 @media (max-height:480px){
-.touch #spots{grid-template-columns:repeat(4,1fr);margin-top:10px}.touch #menu #spot{min-height:0;font-size:15px;margin-top:8px;max-width:none}.touch #menu:not(.pz) #keysT{display:none}
+.touch #menu:not(.pz) #sub{display:none}.touch #menu #go{margin-top:16px}.touch #spots{margin-top:12px}.touch #spots select{min-height:44px;padding-top:6px;padding-bottom:6px}.touch #menu #spot{min-height:0;font-size:15px;margin-top:8px;max-width:none}.touch #menu:not(.pz) #keysT{display:none}
 .touch #menu h1{font-size:19vh}.touch #menu p{margin-top:14px;font-size:16px}.touch #keysT{font-size:16px;margin-top:9px;gap:3px}.touch #go{margin-top:14px;padding:12px 24px;font-size:20px}
 .touch #pop{top:12%;font-size:32px}.touch .pad{width:104px;height:104px}.touch #stick,.touch #jump{bottom:calc(18px + env(safe-area-inset-bottom))}.touch #hint{bottom:18px;padding:0 170px}}
 .off{opacity:0!important;pointer-events:none;visibility:hidden}
@@ -70,7 +71,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
 <canvas id="c"></canvas>
 <div class="hud off" id="speed"><span id="spd">0</span><small>km/h</small></div>
 <div class="hud off" id="score"><span id="sc">0</span><div id="best"></div></div>
-<div class="hud off" id="curl"><span id="ctext">Lead on the curl</span><i><b id="cbar"></b></i></div>
+<div class="hud off" id="curl"><span id="ctext"></span><i><b id="cbar"></b></i></div>
 <div class="hud" id="pop"></div>
 <div class="hud" id="hint"></div>
 <div class="pad off" id="stick"><i></i></div><div class="pad off" id="jump"><i></i><span>Launch</span></div>
@@ -78,7 +79,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
 <div id="menu">
 <h1 id="title">Heavy Water</h1>
 <p id="sub">Ride close to the breaking curl for speed, or let it fold over you for the barrel. Fall, and you paddle back out.</p>
-<div id="spots" role="group" aria-label="Surf spot"></div><p id="spot" aria-live="polite"></p>
+<div id="spots"><label>Break<select id="brk"></select></label><label id="secL">Paddle out at<select id="sec"></select></label></div><p id="spot" aria-live="polite"></p>
 <div id="keys"><span><kbd>← →</kbd><span id="lr">up the face, down the face</span></span><span><kbd>↑</kbd>tuck for speed. When paddling, every tap is a stroke, so tap faster to go faster</span><span><kbd>↓</kbd>stall, or duck dive when paddling</span><span><kbd>Space</kbd>hold and release at the lip to launch, then ← → to spin. Land pointing forward or you fall. When paddling, turn for a wave, and again to turn back</span><span><kbd>Over the top</kbd>climb out ahead of the curl to leave the wave</span><span><kbd>P</kbd>pause</span><span><kbd>M</kbd>mute</span></div>
 <div id="keysT"><span><b>Left thumb</b> steers: <span id="lrT"></span></span><span>Push up to tuck for speed, pull down to stall or duck dive. When paddling, tap again and again: every tap is a stroke</span><span><b>Right thumb</b> holds, and releases at the lip to launch. Steer to spin, and land pointing forward</span><span><b>Climb over the top</b> well ahead of the curl to leave the wave</span></div>
 <button id="go">Paddle in</button><button id="again" class="off">Change spot</button>
@@ -112,24 +113,90 @@ const SH=[
 [[8,0],[3.1,-.03],[1.6,-.08],[.75,-.04],[.25,.12],[-.02,.42],[0,.72],[.18,.9],[.48,.86],[.74,.68],[.55,.92],[.1,1.02],[-1,.62],[-3.1,.13],[-7,0]],
 [[8,0],[3,-.02],[1.6,-.06],[.75,-.05],[.22,.1],[-.1,.4],[-.02,.74],[.36,.92],[.86,.62],[1.2,-.08],[1,.66],[.35,1.02],[-.9,.64],[-3,.14],[-7,0]],
 [[8,0],[3.4,0],[2.3,.02],[1.9,.12],[1.75,.26],[1.6,.38],[1.4,.46],[1.2,.5],[1,.53],[.75,.56],[.5,.58],[0,.6],[-1.1,.44],[-3,.12],[-7,0]]];
-/* the places. ph: how the wave opens and closes along its length (d, stage), hb: usual size low/high, smallest, biggest,
-   mir: it breaks the other way, so the picture and the steering are mirrored */
+/* the places: the Championship Tour stops, each with the reef it really has.
+   A wave is a row of sections, in the order you meet them going down the line:
+   [name, metres, hollow (0 crumbles, 1 barrels, 1.3 slab), open wall ahead, speed, throw, size, chance it lets you through to the next]
+   from: the section you paddle out to. mir: it breaks to the right. hb: usual face height low/high, smallest, biggest (m).
+   sun: x down the line, y up, z toward the beach, worked out from the way each coast faces.
+   ld: the land, as ['kind', layer 0 far 1 near, from, to (radians round from straight ahead to the beach), height, roughness or count, material 0 green 1 rock, haze] */
+const LOOK={
+warm:{SUNC:[1,.76,.46],uSkH:[.33,.36,.36],uSkZ:[.030,.075,.125],uC0:[.21,.23,.235],uC1:[.032,.050,.070],uW0:[.003,.028,.044],uW1:[.007,.078,.092],uW2:[.012,.170,.118],uW3:[.007,.055,.054],uFm:[.31,.37,.39],uUw:[.95,1.05,1.2],uLc:[.075,.125,.085],uMs:[.003,-.01,1,0]},
+blue:{SUNC:[1.18,1.06,.86],uSkH:[.50,.68,.78],uSkZ:[.045,.170,.400],uC0:[.86,.89,.92],uC1:[.36,.44,.54],uW0:[.003,.050,.088],uW1:[.006,.125,.170],uW2:[.020,.330,.290],uW3:[.020,.150,.140],uFm:[.52,.60,.64],uUw:[.7,1.45,2.0],uLc:[.040,.100,.050],uMs:[.0016,-.05,.8,.07]},
+gold:{SUNC:[1.15,.80,.45],uSkH:[.60,.50,.38],uSkZ:[.075,.150,.235],uC0:[.52,.42,.33],uC1:[.20,.19,.20],uW0:[.005,.034,.042],uW1:[.014,.082,.082],uW2:[.040,.175,.110],uW3:[.020,.050,.032],uFm:[.42,.42,.38],uUw:[1.1,1,.95],uLc:[.20,.150,.080],uMs:[.0024,-.10,.6,.03]},
+grey:{SUNC:[.42,.42,.40],uSkH:[.46,.49,.50],uSkZ:[.20,.235,.265],uC0:[.42,.44,.45],uC1:[.17,.19,.205],uW0:[.012,.040,.038],uW1:[.030,.088,.074],uW2:[.075,.155,.100],uW3:[.055,.054,.030],uFm:[.42,.45,.45],uUw:[1.4,1.05,.8],uLc:[.24,.225,.17],uMs:[.0052,.16,0,.14]}};
+const two=(base,more)=>({...base,...more});
+const PIPE={...LOOK.warm,id:'pipe',name:'Pipeline',at:'Oahu, Hawaii',kind:'Lava reef, breaks left',txt:'A steep drop, then straight into the barrel over shallow lava, close to the beach. Over about 12 feet it starts breaking on Second Reef, further out.',mir:0,from:1,
+ sc:[['Second Reef',70,.55,1.25,1,.02,1.12,.75],['First Reef',120,1,1,1,0,1,.55],['Ehukai sandbar',50,.8,.7,1.08,.04,.8,0]],
+ hb:[4.4,6.6,4.2,9.4],pace:1,sec:1,px:9,gap:140,n:[2,3,3,4,5],lull:[215,390],crew:6.99,ch:1,out:1,sun:[.42,.40,.80],
+ uLc:[.045,.085,.045],uLr:[.20,.18,.15],ld:[['ridge',0,.25,1.9,.075,.35,0,.55],['palms',1,.45,2.9,.085,60,0,.12],['houses',1,.7,2.6,9,.045,.06,.2]]};
+const LOWERS={...LOOK.gold,id:'lowers-r',name:'Lower Trestles',at:'San Clemente, California',kind:'Cobblestone, breaks right',txt:'The right is the longer side of the peak: an open, even face that was made for turns and airs. Barrels are rare.',mir:1,from:0,
+ sc:[['The peak',40,.35,1.2,.9,-.02,1,.95],['The wall',110,.2,1.3,.97,-.10,.92,.6],['Inside',50,.3,.9,1.06,-.02,.72,0]],
+ hb:[2.1,2.9,1.9,3.8],pace:1,sec:.6,px:7,gap:125,n:[2,3,3,4,5],lull:[200,340],crew:6.99,ch:.6,out:.8,sun:[.62,.42,.66],
+ uC0:[.62,.58,.54],uC1:[.26,.27,.30],uMs:[.0030,-.16,.8,.05],uLc:[.17,.15,.075],uLr:[.42,.34,.22],ld:[['ridge',0,.3,2.9,.075,.4,0,.62],['cliff',1,.45,2.8,.075,.3,.62,.22],['trestle',1,1.0,1.55,.034,14,.5,.2]]};
+const MARGS={...LOOK.blue,id:'margaret-l',name:'Margaret River',at:'Main Break, Western Australia',kind:'Rock reef, breaks left',txt:'Open ocean swell and a big, thick peak in deep water. The left gives a tall wall for heavy turns, then a bowl on the inside.',mir:0,from:0,
+ sc:[['The peak',50,.7,1.1,.95,.04,1.06,.95],['The wall',110,.3,1.3,1.05,-.06,1,.75],['Inside bowl',45,.85,.7,1.08,.06,.82,0]],
+ hb:[3.4,5,3.1,7.4],pace:1,sec:1.1,px:14,gap:150,n:[3,3,4,5],lull:[210,360],crew:4.99,ch:1.35,out:1.15,sun:[.45,.36,-.72],
+ uW2:[.020,.250,.230],uW1:[.006,.100,.135],uLc:[.075,.095,.050],uLr:[.40,.33,.22],uMs:[.0020,-.03,1,.02],ld:[['ridge',0,.35,3,.040,.3,0,.45],['cliff',1,.55,2.7,.055,.45,.55,.2]]};
 const SPOTS=[
-{id:'pipe',name:'Pipeline',at:'Oahu, Hawaii',kind:'Lava reef, breaks left',txt:'A steep drop, then the barrel, over shallow lava reef close to the beach. Bigger swells break further out.',mir:0,
- ph:[[-60,4],[-17,4],[-8,3.08],[3,3],[11,2],[21,1],[52,.45],[110,0],[200,0]],hb:[4.7,6.7,4.4,9.4],h0:6.5,hk:0,pace:1,sec:1,end:[18,36],px:9,gap:140,n:[2,3,3,4,5],lull:[215,390],crew:6.99,ch:1,out:1,
- sun:[.93,.2,-.23],SUNC:[1,.76,.46],uSkH:[.33,.36,.36],uSkZ:[.030,.075,.125],uC0:[.21,.23,.235],uC1:[.032,.050,.070],uW0:[.003,.028,.044],uW1:[.007,.078,.092],uW2:[.012,.170,.118],uW3:[.007,.055,.054],uFm:[.31,.37,.39],uUw:[.95,1.05,1.2],uLc:[.075,.125,.085],uLd:[.35,.20,.012,.58],uMs:[.003,-.01,1,0]},
-{id:'teahupoo',name:"Teahupo\u02bbo",at:'Tahiti',kind:'Coral reef, breaks left',txt:'Deep ocean hits a half circle of coral and folds below sea level. A thick lip and a huge round barrel, then a deep channel.',mir:0,
- ph:[[-60,4],[-20,4],[-11.5,3.1],[5,3.02],[12,2.1],[19,1.05],[42,.45],[95,0],[200,0]],hb:[4.8,6.4,4.4,8.8],h0:6,hk:.16,pace:.97,sec:.6,end:[14,26],px:5,gap:150,n:[2,3,3,4],lull:[225,390],crew:4.99,ch:.6,out:.75,
- sun:[.72,.62,-.22],SUNC:[1.18,1.06,.86],uSkH:[.50,.68,.78],uSkZ:[.045,.170,.400],uC0:[.86,.89,.92],uC1:[.36,.44,.54],uW0:[.003,.050,.088],uW1:[.006,.125,.170],uW2:[.020,.330,.290],uW3:[.020,.150,.140],uFm:[.52,.60,.64],uUw:[.7,1.45,2.0],uLc:[.040,.100,.050],uLd:[1.15,.62,.045,.34],uMs:[.0016,-.05,.8,.07]},
-{id:'jbay',name:'Jeffreys Bay',at:'South Africa',kind:'Point break, breaks right',txt:'Supertubes: a long, fast wall that peels down the point for hundreds of metres. Room for big turns, if you keep up.',mir:1,
- ph:[[-60,4],[-16,4],[-7.5,3.04],[2.5,2.97],[10.5,1.95],[24,1],[64,.45],[125,0],[200,0]],hb:[3.9,5.3,3.7,7],h0:5,hk:-.05,pace:1.05,sec:.6,end:[45,95],px:5,gap:150,n:[3,4,4,5,6],lull:[240,380],crew:6.99,ch:.75,out:.65,
- sun:[.62,.30,.52],SUNC:[1.15,.80,.45],uSkH:[.60,.50,.38],uSkZ:[.075,.150,.235],uC0:[.52,.42,.33],uC1:[.20,.19,.20],uW0:[.005,.034,.042],uW1:[.014,.082,.082],uW2:[.040,.175,.110],uW3:[.020,.050,.032],uFm:[.42,.42,.38],uUw:[1.1,1,.95],uLc:[.20,.150,.080],uLd:[.45,.13,.012,.42],uMs:[.0024,-.10,.6,.03]},
-{id:'supertubos',name:'Supertubos',at:'Peniche, Portugal',kind:'Beach break, breaks left',txt:'Hollow and fast over a shifting sandbank, right by the beach. The peak moves, and the big ones close out.',mir:0,
- ph:[[-60,4],[-15,4],[-7,3.08],[3,3],[9.5,2],[17,1],[38,.45],[90,0],[200,0]],hb:[3.8,5.1,3.7,6.3],h0:5,hk:.06,pace:1.05,sec:1.35,end:[11,24],px:20,gap:114,n:[2,3,4,5,6],lull:[170,330],crew:6.99,ch:1.25,out:1.15,
- sun:[.70,.52,-.35],SUNC:[.42,.42,.40],uSkH:[.46,.49,.50],uSkZ:[.20,.235,.265],uC0:[.42,.44,.45],uC1:[.17,.19,.205],uW0:[.012,.040,.038],uW1:[.030,.088,.074],uW2:[.075,.155,.100],uW3:[.055,.054,.030],uFm:[.42,.45,.45],uUw:[1.4,1.05,.8],uLc:[.24,.225,.17],uLd:[.9,.045,.010,.50],uMs:[.0052,.16,0,.14]}];
+{...LOOK.gold,id:'bells',name:'Bells Beach',at:'Victoria, Australia',kind:'Sandstone reef, breaks right',txt:'Rincon starts it up by the cliffs, the Bowl is the big, heavy open face, and the shorebreak finishes it. Power turns, not barrels.',mir:1,from:1,
+ sc:[['Rincon',120,.3,1.25,.97,-.08,.78,.45],['The Bowl',150,.4,1.25,1.02,-.04,1.05,.7],['Shorebreak',40,.95,.55,1.06,.08,.78,0]],
+ hb:[3,4.5,2.7,6.6],pace:1,sec:.8,px:8,gap:155,n:[3,4,4,5],lull:[230,380],crew:6.99,ch:1,out:.9,sun:[.80,.26,.20],
+ uC0:[.46,.42,.38],uC1:[.19,.20,.22],uW1:[.012,.080,.082],uW2:[.035,.165,.115],uMs:[.0026,.02,.9,.05],uLc:[.10,.105,.055],uLr:[.42,.26,.13],ld:[['ridge',0,.2,3,.075,.3,0,.5],['cliff',1,.42,3,.150,.25,1,.12]]},
+MARGS,
+two(MARGS,{id:'margaret-r',kind:'Rock reef, breaks right',txt:'The right off the same peak: a shorter, steeper wall with less time to think.',mir:1,sun:[.45,.36,.70],
+ sc:[['The peak',50,.75,1,.98,.05,1.06,.9],['The right',85,.5,1,1.08,0,.95,0]],ld:[['ridge',0,.3,3,.045,.3,0,.45],['cliff',1,.7,2.8,.05,.45,.5,.2],['houses',1,1.2,2.2,7,.012,.06,.3]]}),
+{...LOOK.blue,id:'snapper',name:'Snapper Rocks',at:'Gold Coast, Australia',kind:'Sand point, breaks right',txt:'The Superbank. A square barrel behind the rock, then sand-bottom walls through Rainbow Bay and Greenmount. Almost nobody gets all the way to Kirra.',mir:1,from:0,
+ sc:[['Behind the Rock',45,1.12,.6,.98,.10,1.05,.9],['Snapper',110,.6,1.05,1.04,0,1,.85],['Rainbow Bay',220,.35,1.3,1.02,-.06,.92,.6],['Greenmount',260,.5,1.25,1.05,-.03,.9,.3],['Kirra',220,1.1,.8,1.08,.08,1.05,0]],
+ hb:[2.3,3.3,2.1,4.4],pace:1.03,sec:.7,px:5,gap:120,n:[3,4,5,6],lull:[190,320],crew:6.99,ch:.75,out:.55,sun:[.62,.42,-.62],
+ uW2:[.030,.310,.260],uW3:[.075,.150,.105],uMs:[.0024,-.06,.1,.16],uLc:[.055,.090,.040],uLr:[.50,.50,.48],ld:[['ridge',0,.35,3,.055,.5,0,.6],['towers',0,.10,.30,.050,16,.9,.62],['towers',1,.55,1.25,.115,17,1,.24],['ridge',1,1.2,2.9,.075,.3,0,.15],['palms',1,.6,2.8,.035,40,0,.15]]},
+{...LOOK.warm,id:'raglan',name:'Raglan',at:'Manu Bay, New Zealand',kind:'Boulder point, breaks left',txt:'Long, clean lefts down a boulder point. The Ledge throws a barrel at the top of Manu Bay, then it opens into a wall that runs to the boat ramp.',mir:0,from:2,
+ sc:[['Indicators',260,.35,1.35,1.02,-.08,1.05,.3],['Whale Bay',200,.5,1.1,1.06,-.02,1.1,.2],['The Ledge',45,1.02,.7,1,.06,1.05,.85],['Manu Bay',230,.35,1.3,1.03,-.07,.95,.7],['The boat ramp',80,.3,1,1,-.08,.75,0]],
+ hb:[2.5,3.7,2.2,5.2],pace:1.02,sec:.6,px:5,gap:150,n:[3,4,5,6],lull:[230,380],crew:5.99,ch:.7,out:.65,sun:[.80,.28,.30],
+ uW0:[.005,.036,.038],uW1:[.012,.082,.072],uW2:[.030,.165,.095],uW3:[.020,.055,.036],uC0:[.44,.44,.43],uC1:[.16,.18,.195],uMs:[.0028,.03,.7,.05],uLc:[.075,.135,.040],uLr:[.10,.09,.08],ld:[['ridge',0,.15,1.3,.050,.35,0,.55],['peak',0,2.35,.75,.20,.12,0,.42],['ridge',1,.8,3.1,.070,.4,0,.16]]},
+{...LOOK.gold,id:'puntaroca',name:'Punta Roca',at:'La Libertad, El Salvador',kind:'Cobblestone point, breaks right',txt:'Warm water, dark boulders and a quick, steep right with room for turns and airs the whole way down the point.',mir:1,from:0,
+ sc:[['The point',110,.7,1,1.02,.03,1.04,.9],['The wall',150,.4,1.2,1.05,-.05,.95,.65],['Inside',100,.5,1,1.04,-.02,.8,0]],
+ hb:[2.4,3.5,2.1,4.8],pace:1.04,sec:.6,px:5,gap:145,n:[3,4,5,5],lull:[220,360],crew:6.99,ch:.55,out:.6,sun:[.80,.30,-.10],
+ uC0:[.66,.54,.44],uC1:[.28,.25,.26],uW2:[.045,.190,.105],uW3:[.045,.052,.026],uMs:[.0034,-.05,.8,.08],uLc:[.060,.105,.035],uLr:[.07,.065,.06],ld:[['peak',0,1.75,.65,.13,.12,0,.6],['ridge',0,.4,3,.085,.4,0,.5],['pier',1,.22,.62,.012,20,1,.45],['palms',1,.7,3,.060,55,0,.14],['houses',1,.6,1.8,14,.022,.05,.3]]},
+{...LOOK.blue,id:'saquarema',name:'Saquarema',at:'Ita\u00fana, Brazil',kind:'Beach break, breaks left',txt:'A powerful beach break that lines up into a long left when the swell builds, running toward the white church on the hill.',mir:0,from:0,
+ sc:[['The point',110,.6,1.1,1.03,0,1.03,.75],['Inside bar',70,.85,.75,1.1,.06,.85,0]],
+ hb:[2.5,3.8,2.2,5.2],pace:1.04,sec:1.2,px:17,gap:120,n:[3,3,4,5,6],lull:[180,320],crew:6.99,ch:1.2,out:1.1,sun:[.66,.42,.55],
+ uW2:[.040,.240,.170],uW1:[.012,.100,.110],uW3:[.075,.095,.055],uMs:[.0030,-.03,0,.14],uLc:[.055,.090,.035],uLr:[.26,.22,.18],ld:[['ridge',0,.3,3,.110,.6,0,.58],['hill',1,.62,.20,.075,.12,.6,.18],['church',1,.62,0,.075,.024,2,.05],['houses',1,.8,2.6,26,.02,.05,.3]]},
+{...LOOK.blue,id:'barrinha',name:'Barrinha',at:'Saquarema, Brazil',kind:'Sand, breaks right',txt:'The other end of the same beach, and the strongest wave in town: a thick, hollow right close to the sand.',mir:1,from:0,
+ sc:[['Barrinha',80,1.08,.75,1.06,.09,1.05,0]],
+ hb:[2.8,4,2.5,5.2],pace:1.05,sec:1.3,px:16,gap:118,n:[2,3,4,5],lull:[180,320],crew:5.99,ch:1.25,out:1.15,sun:[.66,.42,.55],
+ uW2:[.040,.240,.170],uW1:[.012,.100,.110],uW3:[.075,.095,.055],uMs:[.0030,-.03,0,.14],uLc:[.055,.090,.035],uLr:[.26,.22,.18],ld:[['ridge',0,.3,3,.085,.6,0,.58],['hill',1,2.1,.35,.10,.12,.6,.15],['church',1,2.1,0,.10,.03,2,.05],['houses',1,.7,1.9,22,.02,.05,.3]]},
+{...LOOK.blue,id:'teahupoo',name:"Teahupo\u02bbo",at:'Tahiti',kind:'Coral reef, breaks left',txt:'Deep ocean hits a half circle of coral and folds below sea level. A lip as thick as the wave is tall, the West Bowl, then a deep channel.',mir:0,from:0,
+ sc:[['The ledge',70,1.12,.8,.97,.13,1,.9],['West Bowl',80,1.3,.6,1.05,.20,1.06,0]],
+ hb:[3.9,5.9,3.6,8.8],pace:.97,sec:.6,px:5,gap:150,n:[2,3,3,4],lull:[225,390],crew:4.99,ch:.6,out:.75,sun:[.60,.60,.42],
+ uLc:[.035,.095,.045],uLr:[.09,.10,.07],ld:[['jag',0,.22,3.1,.30,1,0,.44],['jag',1,.62,3.1,.17,1,0,.24]]},
+{...LOOK.blue,id:'cloudbreak',name:'Cloudbreak',at:'Tavarua, Fiji',kind:'Open ocean reef, breaks left',txt:'A reef out in the open sea. The Point is big and turnable, Middles is fast and hollow, and Shish Kebabs is the shallow barrel at the end. They seldom link up.',mir:0,from:0,
+ sc:[['The Point',150,.5,1.35,1,-.02,1.06,.65],['Middles',130,.92,1.05,1.07,.04,1,.4],['Shish Kebabs',110,1.18,.65,1.12,.10,.88,0]],
+ hb:[3.3,5.2,3,8.8],pace:1.03,sec:.6,px:9,gap:165,n:[3,4,4,5],lull:[250,400],crew:4.99,ch:.7,out:.7,sun:[.66,.52,.42],
+ uW2:[.018,.300,.310],uW1:[.005,.115,.185],uMs:[.0015,-.07,.9,.05],uLc:[.045,.085,.040],uLr:[.55,.48,.36],ld:[['ridge',0,.9,2.9,.034,.7,0,.74],['isle',1,.62,.13,.022,40,0,.3]]},
+LOWERS,
+two(LOWERS,{id:'lowers-l',kind:'Cobblestone, breaks left',txt:'The left is shorter, quicker and more hollow than the right. Two or three turns and it is over.',mir:0,sun:[.58,.36,-.62],
+ sc:[['The peak',40,.5,1.1,.95,0,1,.95],['The left',85,.65,.9,1.08,.03,.92,0]],ld:[['ridge',0,.12,.5,.035,.5,0,.62],['ridge',0,.45,2.9,.075,.4,0,.62],['cliff',1,.5,2.8,.075,.3,.62,.22]]}),
+{...LOOK.grey,id:'supertubos',name:'Supertubos',at:'Peniche, Portugal',kind:'Beach break, breaks left',txt:'Hollow and fast over a shifting sandbank, right by the beach. The peak moves, and the big ones close out.',mir:0,from:0,
+ sc:[['Supertubos',110,1.05,.8,1,.06,1,0]],
+ hb:[2.8,4.3,2.5,6],pace:1.05,sec:1.35,px:20,gap:114,n:[2,3,4,5,6],lull:[170,330],crew:6.99,ch:1.25,out:1.15,sun:[.70,.50,-.40],
+ uLr:[.40,.38,.35],ld:[['houses',0,.12,.75,30,.016,.012,.5],['ridge',1,.6,3,.030,.5,0,.25],['houses',1,1.5,2.3,9,.02,.05,.35]]},
+{...LOOK.blue,id:'cloud9',name:'Cloud 9',at:'Siargao, Philippines',kind:'Coral reef, breaks right',txt:'A short, perfect right over live coral in front of the wooden boardwalk and tower. One late drop, one deep barrel.',mir:1,from:0,
+ sc:[['Cloud 9',60,1.12,.75,1.03,.08,1.03,.75],['Inside',55,1.2,.6,1.12,.10,.82,0]],
+ hb:[2.3,3.5,2.1,4.8],pace:1.05,sec:.7,px:7,gap:125,n:[2,3,4,4],lull:[190,330],crew:6.99,ch:.7,out:.7,sun:[.45,.36,-.68],
+ uC0:[.66,.66,.66],uC1:[.30,.33,.37],uW2:[.025,.300,.240],uW3:[.050,.120,.080],uMs:[.0032,.02,.9,.08],uLc:[.045,.090,.035],uLr:[.20,.14,.09],ld:[['ridge',0,.3,3,.030,.4,0,.6],['palms',1,.4,3,.070,90,0,.14],['walk',1,.86,1.75,.012,22,1,.12],['tower',1,.86,.05,.062,3,1,.1]]},
+PIPE,
+two(PIPE,{id:'backdoor',name:'Backdoor',kind:'Lava reef, breaks right',txt:'The right at Pipeline: shorter, faster and just as shallow. Deep takeoffs, one long barrel, then dry reef at Off the Wall.',mir:1,from:0,sun:[.90,.20,-.25],
+ sc:[['Backdoor',95,1.12,.85,1.06,.06,1,.4],['Off the Wall',55,1.05,.65,1.14,.06,.86,0]],hb:[3.6,5.4,3.4,7.2],
+ ld:[['ridge',0,.12,.6,.028,.3,0,.7],['ridge',0,.7,2.3,.075,.3,0,.5],['palms',1,.5,2.9,.085,60,0,.12],['houses',1,.7,2.6,9,.045,.06,.2]]}),
+{...LOOK.gold,id:'jbay',name:'Jeffreys Bay',at:'South Africa',kind:'Point break, breaks right',txt:'One very long point. Kitchen Windows is the soft start, Boneyards is shallow and heavy, Supertubes is the famous part, and Impossibles usually ends it.',mir:1,from:3,
+ sc:[['Kitchen Windows',120,.15,1.35,.9,-.12,.72,.35],['Magna Tubes',90,.85,.9,1.02,.03,.88,.45],['Boneyards',110,.75,1,1.05,.05,1.04,.6],['Supertubes',300,.8,1.25,1.07,-.02,1.04,.55],['Impossibles',110,1.08,.75,1.17,.05,.95,.3],['Tubes',70,1,.7,1.04,.04,.82,.6],['The Point',190,.25,1.35,.96,-.10,.85,.5],['Albatross',130,.2,1.2,.95,-.1,.7,0]],
+ hb:[3.1,4.6,2.8,6.6],pace:1.05,sec:.6,px:5,gap:150,n:[3,4,4,5,6],lull:[240,380],crew:6.99,ch:.75,out:.65,sun:[.62,.30,.52],
+ uLr:[.56,.54,.50],uLc:[.115,.125,.060],ld:[['ridge',0,.3,2.6,.050,.7,0,.68],['ridge',1,.5,3,.034,.5,0,.2],['houses',1,.55,2.9,46,.018,0.04,.3]]}];
 let S=SPOTS[0];
 const NT=169,ND=301,D0=-40,LUT=new Float32Array(NT*ND*4);
-let PH=S.ph;
+// how the wave opens (hollow o) and how much wall it leaves ahead of you (w)
+const shape=(o,w)=>[[-60,4],[-5-12*o,4],[-8*o-.4,3.08],[3*o+.2,3],[3+8*w,2],[3+18*w,1],[52*w,.45],[110*w,0],[200,0]];
+let PH=shape(1,1);
 const phRaw=d=>{for(let i=1;i<PH.length;i++)if(d<=PH[i][0]){const a=PH[i-1],b=PH[i];return lerp(a[1],b[1],(d-a[0])/(b[0]-a[0]))}return 0};
 const phase=d=>{let s=0;for(let i=-4;i<=4;i++)s+=phRaw(d+i*.9);return s/9};
 function buildWave(){for(let j=0;j<ND;j++){
@@ -145,6 +212,15 @@ function buildWave(){for(let j=0;j<ND;j++){
   for(let i=0,b=j*NT*4;i<NT;i++){const o=b+i*4,k=clamp((i/12-8.5)/4.3,0,1);LUT[o+2]=lerp(LUT[o+2],8-LUT[o],k*k*(3-2*k))}
 }}
 buildWave();
+/* the reef under the wave: it changes shape as it runs from one section into the next */
+const TO={};let SL=[],LA=LUT.slice(),LB=LA,mk=1;
+const sec0=()=>TO[S.id]??S.from;
+function reefs(){SL=S.sc.map(c=>{PH=shape(c[2],c[3]);buildWave();return LUT.slice()});LUT.set(SL[sec0()]);LB=LUT;mk=1}
+function into(i,now){G.si=i;G.th=(G.hk0||0)+thr(S.sc[i]);if(now){LUT.set(SL[i]);mk=1;lutUp();return}LA=LUT.slice();LB=SL[i];mk=0}
+function morph(dt){if(mk>=1)return;mk=min(1,mk+dt/2);const k=mk*mk*(3-2*mk);for(let i=0;i<LUT.length;i++)LUT[i]=LA[i]+(LB[i]-LA[i])*k;lutUp()}
+const lutUp=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,lutTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,NT,ND,gl.RGBA,gl.FLOAT,LUT)};
+const thr=c=>c[5]-.6*max(0,.6-c[2]); // a soft section crumbles, its lip never reaches out
+const secEnd=()=>G.se=G.rf+S.sc[G.si][1]*rnd(.85,1.2);
 let H=6.5,HK=0,CH=1; const FLOW=11; // HK: how far this wave throws, CH: how choppy the sea is just now
 const wob=x=>1.5*sin(x*.061)+1*sin(x*.137+1.3);
 function lut(d,t){
@@ -163,14 +239,14 @@ function surf(x,t){
 
 /* ============================================================ state + input */
 const G={sub:'wave',wave:1,m0:0,far:1,hb:6.5,h0:0,mul:1,total:0,mode:'menu',t:0,ride:0,xb:0,score:0,trauma:0,slow:1,paused:false,best:0,mult:1,tubeT:0,deep:0,msg:0,set:1};
-try{G.best=+localStorage.getItem('heavywater-wave')||0}catch(e){}
-const bestKey=()=>'heavywater-wave'+(S.id==='pipe'?'':'-'+S.id);
+try{G.best=+localStorage.getItem('heavywater-heat-pipe')||0}catch(e){}
+const bestKey=()=>'heavywater-heat-'+S.id;
 const R={};
 function reset(){
   G.crew=min(6,floor(rnd(0,S.crew+.99))); // some days it is crowded, some days there is nobody
-  HK=S.hk;
+  G.hk0=0;into(sec0(),true);HK=G.th;const h0=(S.hb[0]+S.hb[1])/2*S.sc[G.si][6];G.ws=[];
   newWave();
-  G.t=0;G.leg=0;G.ride=0;G.sub='wave';G.waves=1;G.combo=1;G.s0=0;G.m0=0;G.far=1;G.wet=0;G.hb=S.h0;G.k=1;G.n=3;G.px=0;G.x0=27;G.out=0;G.arm=1;G.armN=0;G.sets=0;G.nb=[];G.res=0;addWaves(3,1,S.gap);G.h0=0;G.mul=1;G.total=0;G.xb=0;G.score=0;G.trauma=0;G.slow=1;G.tubeT=0;G.deadT=0;G.sec=0;G.tired=0;H=S.h0;
+  G.t=0;G.leg=0;G.ride=0;G.sub='wave';G.waves=1;G.combo=1;G.s0=0;G.m0=0;G.far=1;G.wet=0;G.hb=h0;G.k=1;G.n=3;G.px=0;G.x0=27;G.out=0;G.arm=1;G.armN=0;G.sets=0;G.nb=[];G.res=0;addWaves(3,1,S.gap);G.h0=0;G.mul=1;G.total=0;G.soft=soft();G.xb=9*G.soft;G.score=0;G.trauma=0;G.slow=1;G.tubeT=0;G.deadT=0;G.sec=0;G.tired=0;H=h0;
   Object.assign(R,{fo:0,x:27,t:5.6,v:13,idle:0,dir:-.35,hd:-.35,om:0,st:0,air:false,p:[0,0,0],vel:[0,0,0],spin:0,sv:0,charge:0,tuck:0,stall:0,lean:0,slip:0,crouch:.5,tube:0,sVel:0,airT:0,n:[0,1,0],T:[0,1,0],spray:0,land:0,d:27,dead:false,tw:0,snapT:0,apex:0,fall:0,axe:0,prone:0,go:false,noS:false,stroke:0,ot:0,duck:0,dk:0,sit:0,pz:0,px:0,armed:false});
   const s=surf(R.x,R.t);R.p=s.p;R.n=s.n;R.T=s.T;cam.init=true;for(const b of PAL)ahead(b);BIRD.forEach(b=>b.p=null);
 }
@@ -219,15 +295,16 @@ function life(dt){
     for(const s of[-1,1]){const e=X(.12,.10+f*.6,s*.5);P.push([X(.05,.04,0),e,.07,.05,E],[e,X(-.12,.06+f*1.3,s*1.15),.05,.015,D])}
   }
 }
-const newWave=()=>{G.p1=rnd(0,6.28);G.p2=rnd(0,6.28);G.w1=rnd(.28,.46);G.pace=rnd(.94,1.07);G.end=rnd(...S.end)}; // no two waves run the same way
+const newWave=()=>{G.p1=rnd(0,6.28);G.p2=rnd(0,6.28);G.w1=rnd(.28,.46);G.pace=rnd(.96,1.05);G.end=1e9;G.cl=0;G.rf=0;G.q=0;G.mv={};if(G.si!==sec0())into(sec0());secEnd()}; // no two waves run the same way
 const K={};
 const keyOf=e=>({ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',Space:'S'})[e.code];
 addEventListener('keydown',e=>{
-  const k=keyOf(e);if(k)e.preventDefault();
+  const k=keyOf(e);if(k&&e.target.tagName!=='SELECT')e.preventDefault();
   if(e.repeat)return;
   if(e.code==='KeyM')mute();
   if(e.code==='KeyP'&&G.mode==='ride')pause(!G.paused);
   if((k==='S'||e.code==='Enter')&&!(G.mode==='ride'&&!G.paused)){start();return}
+  if(e.target.tagName==='SELECT')return;
   if(G.mode==='menu'&&(k==='L'||k==='R')){pick(SPOTS.indexOf(S)+(k==='L'?-1:1));return}
   if(k==='U')K.tap=(K.tap||0)+1;
   if(k)K[k]=true;
@@ -269,29 +346,35 @@ const INTRO=$('sub').textContent;
 $('again').onclick=()=>{G.paused=false;document.body.classList.remove('paused');G.mode='menu';['speed','score','curl'].forEach(i=>$(i).classList.add('off'));pick(SPOTS.indexOf(S));menu(true,'Heavy Water',INTRO,'Paddle in');$('go').focus({preventScroll:true})};
 // go to another place: its wave, its light, and its own best score
 function pick(i){
-  S=SPOTS[(i+SPOTS.length)%SPOTS.length];PH=S.ph;buildWave();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,lutTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,NT,ND,0,gl.RGBA,gl.FLOAT,LUT);
+  S=SPOTS[(i+SPOTS.length)%SPOTS.length];reefs();lutUp();coast();
   norm(S.sun).forEach((v,k)=>SUN[k]=v);G.best=0;try{G.best=+localStorage.getItem(bestKey())||0;localStorage.setItem('heavywater-spot',S.id)}catch(e){}
-  [...$('spots').children].forEach((b,k)=>b.setAttribute('aria-pressed',SPOTS[k]===S));
-  $('spot').innerHTML=`<b>${S.at}. ${S.kind}.</b> ${S.txt}${G.best?` Best wave ${G.best.toLocaleString()}.`:''}`;
+  $('brk').value=S.id;$('sec').innerHTML=S.sc.map((c,k)=>`<option value="${k}">${c[0]}</option>`).join('');$('sec').value=sec0();$('secL').classList.toggle('off',S.sc.length<2);
+  $('spot').innerHTML=`<b>${S.at}. ${S.kind}.</b> ${S.txt}${G.best?` Best heat ${G.best.toFixed(2)}.`:''}`;
   $('lr').textContent=S.mir?'down the face, up the face':'up the face, down the face';$('lrT').textContent=S.mir?'right climbs the face, left drops down it':'left climbs the face, right drops down it';
   reset();
 }
-SPOTS.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=s.name;b.onclick=()=>{pick(i);b.blur()};$('spots').append(b)});
+{const op=s=>`<option value="${s.id}">${s.name}, ${s.mir?'right':'left'}</option>`,t=SPOTS.filter(s=>s.id!=='jbay');$('brk').innerHTML=`<optgroup label="2026 Championship Tour">${t.map(op).join('')}</optgroup><optgroup label="Tour classic">${op(SPOTS.find(s=>s.id==='jbay'))}</optgroup>`}
+$('brk').onchange=e=>pick(SPOTS.findIndex(s=>s.id===e.target.value));
+$('sec').onchange=e=>{TO[S.id]=+e.target.value;try{localStorage.setItem('heavywater-from',JSON.stringify(TO))}catch(x){}reset()};
+try{Object.assign(TO,JSON.parse(localStorage.getItem('heavywater-from')||'{}'));for(const s of SPOTS)if(!(TO[s.id]<s.sc.length))delete TO[s.id]}catch(e){}
 function start(){
   if(G.mode==='ride'&&!G.paused)return;
   initAudio();
   if(G.paused){pause(false);return}
   reset();for(const k in K)K[k]=false;padHome();TP.jump=null;$('jump').classList.remove('live');G.mode='ride';$('menu').classList.add('off');['speed','score','curl'].forEach(i=>$(i).classList.remove('off'));
-  showBest();note(S.name,S.at);
+  showBest();note(S.name,S.sc[G.si][0]===S.name?S.at:S.sc[G.si][0]);
 }
 function pause(p){G.paused=p;document.body.classList.toggle('paused',p);if(p){for(const k in K)K[k]=false;padHome();TP.jump=null;$('jump').classList.remove('live')}menu(p,'Paused','The wave will wait.','Keep riding')}
 function menu(on,a,b,c){if(on){$('again').classList.toggle('off',!G.paused);$('menu').classList.toggle('pz',G.paused);$('title').textContent=a;$('sub').textContent=b;$('go').textContent=c}$('menu').classList.toggle('off',!on)}
-const showBest=()=>$('best').textContent=G.best?'Best wave '+G.best.toLocaleString():'';
+const top2=()=>[...(G.ws||[])].sort((a,b)=>b-a).slice(0,2),heat=()=>top2().reduce((a,b)=>a+b,0),showBest=()=>$('best').textContent=G.ws&&G.ws.length?top2().map(x=>x.toFixed(2)).join(' + '):G.best?'Best heat '+G.best.toFixed(2):'Best two waves count';
 function note(a,b,t=2.4){G.msg=t;$('pop').innerHTML=a+(b?`<span>${b}</span>`:'')}
-// every wave is scored on its own, the session just keeps adding up
-function endWave(){const p=floor(G.score-G.s0),nb=p>G.best;if(nb){G.best=p;try{localStorage.setItem(bestKey(),p)}catch(e){}showBest()}G.s0=G.score;return p.toLocaleString()+' points'+(nb?', your best wave':'')}
+/* judged like a heat: out of 10, five judges, the highest and lowest thrown out, best two waves count.
+   Turns, airs and barrels add up, bigger waves count for more, and doing the same thing again counts for less */
+const word=p=>p<2?'Poor':p<4?'Fair':p<6?'Average':p<8?'Good':'Excellent';
+function endWave(){const t=10*(1-exp(-.72*((G.q||0)+min(.22,G.rf/1400)))),j=[0,0,0,0,0].map(()=>clamp(Math.round((t+rnd(-.35,.35))*10)/10,.1,10)).sort((a,b)=>a-b),p=Math.round((j[1]+j[2]+j[3])/3*100)/100;
+  G.ws.push(p);const h=Math.round(heat()*100)/100;let nb='';if(h>G.best&&G.ws.length>1){if(G.best)nb=' Your best heat here.';G.best=h;try{localStorage.setItem(bestKey(),h)}catch(e){}}showBest();G.s0=G.score;G.q=0;return[p.toFixed(2),word(p)+(G.ws.length>1&&p>=top2()[1]&&top2().includes(p)?', counts in your best two.':'.')+nb]}
 function pads(on){['stick','jump','bp','bm'].forEach(i=>$(i).classList.toggle('off',!on))}
-function say(a,pts){if(pts)pts=floor(pts*G.mul);G.msg=1.7;$('pop').innerHTML=a+(pts?`<span>+${pts}</span>`:'');if(pts)G.score+=pts}
+function say(a,pts,key=a){G.msg=1.7;$('pop').innerHTML=a;if(pts){const n=G.mv[key]=(G.mv[key]||0)+1;G.q+=pts/1000*(n>1?.78**(n-1):1)*lerp(.8,1.2,sstep(2,6,H));G.score+=pts}}
 
 /* ============================================================ movement */
 const GR=13;
@@ -299,7 +382,7 @@ function wipe(why){
   if(R.dead)return;R.fo=0;R.adr=0;R.skp=0;R.fx=[rnd(.4,1)*(random()<.5?-1:1),rnd(-.9,.9),rnd(-.7,.7),rnd(3,5.4)*(random()<.35?-1:1)];R.spin=R.hd+(R.air?R.spin:0);const surfing=G.sub==='wave',falls=G.sub==='falls';R.dead=true;G.deadT=0;G.trauma=1;G.why=why;G.slow=.85;R.inside=surfing||falls;R.hard=surfing?lerp(1,.2,sstep(12,34,R.d)):falls?1:.8;R.luck=R.hard>.6&&random()<.35?rnd(.55,1.05):rnd(-.15,.15);
   if(!R.air)R.vel=surfing?[R.v*cos(R.dir)*.6,R.T[1]*R.sVel*.5+4,R.T[2]*R.sVel*.5+1]:[2,3,3];else R.vel=R.vel.map(v=>v*.6);
   G.tubeT=0;G.sub='wave';R.ot=2;R.go=false;TR.length=0;
-  note('Wiped out',why+(surfing?' '+endWave()+'.':''),3.2);thump(1);burst(R.p,220,9);burst(R.p,120,4);
+  note('Wiped out',why+(surfing?(w=>` ${w[0]}. ${w[1]}`)(endWave()):''),3.2);thump(1);burst(R.p,220,9);burst(R.p,120,4);
 }
 // he comes up behind the wave, inside the break, and has to get back out
 function recover(){
@@ -315,12 +398,15 @@ function step(dt){
     G.far=damp(G.far,G.sub==='wave'&&!R.dead?1:0,1.6,dt);
     G.wet=R.dead?sstep(.16,.5,G.deadT):damp(G.wet,0,2.4,dt);G.drops=G.wet>.35?1:max(0,(G.drops||0)-dt*.4);if(G.sub!=='paddle')G.x0=damp(G.x0,R.x,3,dt);
     if(G.sub==='wave'){const hard=G.ride+G.h0;
-    H=damp(H,G.hb*(1+.1*sstep(0,6,G.ride)-.3*sstep(14,60,G.ride))+.4*sin(G.ride*.23+G.p2),.5,dt);
+    H=damp(H,G.hb*S.sc[G.si][6]/S.sc[sec0()][6]*(1+.08*sstep(0,6,G.ride)-.12*sstep(14,60,G.ride))+.4*sin(G.ride*.23+G.p2),.5,dt);
     // the curl: speeds up over the ride, surges in sections, and never lets you leave it for long
     G.sec=S.sec*(2.1*sin(G.ride*G.w1+G.p1)+1.3*sin(G.ride*.83+G.p2));
-    let cs=lerp(13.4,19.5,1-exp(-hard/75))*lerp(.74,1,sstep(.5,5,G.ride))+hard*.016+G.sec*.8+min(G.tubeT*.7,4)+1.4*max(0,G.tubeT-3)**1.5+clamp((R.d-16)*.17,-1.6,3);cs*=sqrt(clamp(H,3.5,10)/7)*G.pace*S.pace; // a big wave peels faster than a small one
+    // down the reef: each section hands over to the next, or shuts down
+    const sc=S.sc[G.si];G.soft=damp(G.soft||0,soft(),1.5,dt);HK=damp(HK,G.th,1,dt);G.vs=damp(G.vs||1,sc[4],1.2,dt);
+    if(G.mode==='ride'&&!R.dead){G.rf+=(G.cs||0)*dt;if(G.rf>G.se&&G.end>1e8){if(random()<sc[7]){into(G.si+1);secEnd();if(G.msg<0)note(S.sc[G.si][0],'',1.4)}else G.end=G.ride}}
+    let cs=lerp(13.4,19.5,1-exp(-hard/75))*lerp(.74,1,sstep(.5,5,G.ride))+hard*.016+G.sec*.8+min(G.tubeT*.7,4)+1.4*max(0,G.tubeT-3)**1.5+clamp((R.d-16)*.17,-1.6,3);cs*=sqrt(clamp(H,3.5,10)/7)*G.pace*S.pace*G.vs; // a big wave peels faster than a small one
     // no wave lasts for ever: it reaches the end of the reef and shuts down
-    cs+=max(0,G.ride-G.end)*.24;if(G.mode==='ride'&&!R.dead&&G.ride>G.end&&G.ride-dt<=G.end)note('Closing out','Get over the top');
+    cs+=max(0,G.ride-G.end)*.24;if(G.mode==='ride'&&!R.dead&&G.ride>G.end&&!G.cl){G.cl=1;note('Closing out','Get over the top')};
     if(R.air)cs*=.86;
     if(R.dead)cs=lerp(cs,26,sstep(0,.4,G.deadT))*(1-sstep(.9,2.4,G.deadT)*.4);
     G.cs=cs;G.xb+=cs*dt;
@@ -349,7 +435,9 @@ function inTube(){
   const tip=lut(R.d,9),ce=lut(R.d,7.5);
   return tip[1]<ce[1]*.86&&R.p[2]<tip[0]-.2&&R.p[1]<ce[1];
 }
-const tLip=d=>lerp(6.1,7.2,sstep(12,24,d));
+// a soft section has a long open face you can turn on, a hollow one only right by the curl
+const soft=()=>clamp((.75-S.sc[G.si||0][2])/.4,0,1);
+const tLip=d=>lerp(6.1,7.2,sstep(12+10*(G.soft||0),24+10*(G.soft||0),d));
 const burn=()=>G.mode==='ride'?sstep(18,50,G.leg||0):0; // legs get heavy on a long wave
 function carve(dt){
   if(G.mode==='ride'&&G.leg>=30&&G.leg-dt<30)note('Legs are burning','Turns get slower');
@@ -364,7 +452,7 @@ function carve(dt){
   // a turn held from high on the open face carries right round, back toward the breaking part
   if(R.st<-.3&&d>18&&R.t>4.9&&G.mode==='ride')R.cut=1;else if(R.st>-.1||d<9)R.cut=0;
   R.hd=clamp(R.hd,R.cut?-2.65:min(-lerp(.12,1.35,sstep(1.3,3.6,R.t)),R.hd<-1.35?R.hd+4.5*dt:0),1.18);
-  if(R.dir<-1.85)R.cb=1;else if(R.cb&&R.dir>-.7){R.cb=0;if(G.mode==='ride'){if(d<9.5){say('Off the foam',350);R.wob=.6;R.v*=.93;R.spray=1;burst(R.p,50,5);thump(.35);G.trauma=min(1,G.trauma+.3)}else say('Cutback',250)}}
+  if(R.dir<-1.85)R.cb=1;else if(R.cb&&R.dir>-.7){R.cb=0;if(G.mode==='ride'){if(d<9.5){say('Off the foam',350);R.wob=.6;R.v*=.93;R.spray=1;burst(R.p,50,5);thump(.35);G.trauma=min(1,G.trauma+.3)}else say('Cutback',300)}}
   if(R.fall>0){R.fall-=dt;R.om=min(R.om,0);R.hd=damp(R.hd,-.8,9,dt)}
   // momentum follows the rail with some slide, and the slide costs speed
   if(G.mode==='ride'&&G.ride>3&&R.dir<-.85&&R.t<3.1&&R.tuck>.6&&R.v>13&&!R.cut&&!(R.fall>0)){R.sVel=-6;wipe('Leaned forward and buried the nose.');return}
@@ -390,7 +478,7 @@ function carve(dt){
   R.x+=R.v*cos(R.dir)*dt;
   R.t+=R.sVel*dt/max(s.m,.6);
   if(G.mode==='ride'&&G.ride>3){if(d>40&&!R.farN){R.farN=1;note('Too far ahead','Cut back to the curl')}if(d<30)R.farN=0;if(d>54){over();note('Lost the wave','It rolled away under you');return}}
-  R.slo=G.mode==='ride'&&G.ride>3&&R.v<8.3&&d>14?(R.slo||0)+dt:0;if(R.slo>1){R.slo=0;over();note('Lost the wave','Too slow, it rolled under you');return}
+  R.slo=G.mode==='ride'&&G.ride>3&&R.v<8.3*lerp(.72,1,sstep(2,4.5,H))&&d>14+11*G.soft?(R.slo||0)+dt:0;if(R.slo>1){R.slo=0;over();note('Lost the wave','Too slow, it rolled under you');return}
   if(R.t<.7){R.t=.7;R.hd=max(R.hd,-.05)}
   const lip=tLip(d);
   R.snapT-=dt;
@@ -398,9 +486,9 @@ function carve(dt){
     R.t=lip;
     if(G.mode==='ride'&&G.ride>3&&d<11.5&&d>1&&R.st>.4&&R.sVel>11){const v=R.v;wipe('Hit the lip too late and it threw you.');R.vel=[v*.6,3,7];return}
     // out on the open shoulder nothing holds you in: keep climbing and you go over the back
-    if(d>(K.S?19.5:13)&&G.mode==='ride'&&G.ride>2.5&&R.st>.3&&R.sVel>1.5&&!(R.fall>0)){over();return}
-    if(d>13&&R.sVel>6&&G.mode==='ride'){launch(s,3,false);return}
-    if(R.sVel>5&&R.snapT<0){R.snapT=.8;G.trauma=min(1,G.trauma+.3);R.spray=1;R.snap=1;if(G.mode==='ride')say('Lip hit',150);thump(.35)}
+    if(d>(K.S?19.5:13)+11*G.soft&&G.mode==='ride'&&G.ride>2.5&&R.st>.3&&R.sVel>1.5&&!(R.fall>0)){over();return}
+    if(d>13+11*G.soft&&R.sVel>6&&G.mode==='ride'){launch(s,3,false);return}
+    if(R.sVel>lerp(3.4,5,sstep(2,4.5,H))&&R.snapT<0){R.snapT=.8;G.trauma=min(1,G.trauma+.3);R.spray=1;R.snap=1;if(G.mode==='ride')say(R.sVel>8?'Big lip hit':'Lip hit',clamp(110+42*R.sVel,200,480),'lip');thump(.35)}
     if(R.tube>.6&&!(R.fall>0)){R.v*=.8;R.spray=1;G.trauma=min(1,G.trauma+.35);thump(.3)}
     R.fall=.45;R.dir=damp(R.dir,-.35,14,dt);
   }
@@ -462,7 +550,7 @@ function fly(dt){
     if(abs(res)>.5){R.v*=.6;say('Sketchy');R.wob=1}
     else{
       const h=R.apex-R.y0;R.v*=turns?.84:.9; // the water takes some of it back
-      if(turns&&big)say(`${turns*360} air`,((400*turns*turns+h*60)*st)|0);else if(R.airT>.75)say('Clean air',((R.pop?100+h*40:40)*st)|0);
+      if(turns&&big)say(`${turns*360} air`,((400*turns*turns+h*60)*st)|0,'air'+turns);else if(R.airT>.75)say('Clean air',((R.pop?100+h*40:40)*st)|0);
     }
   }
 }
@@ -470,7 +558,7 @@ function rules(dt){
   const d=R.d,close=lerp(1,2.4,sstep(40,8,d));
   G.score+=dt*R.v*close*G.mul;
   if(inTube()){G.tubeT+=dt;G.score+=dt*160*(1+min(G.tubeT,8)*.35)*G.mul}
-  else if(G.tubeT>0){G.outT=(G.outT||0)+dt;if(G.outT>.35){if(G.tubeT>3)R.claim=1.7;if(G.tubeT>.8)say('Barrel '+G.tubeT.toFixed(1)+'s',(G.tubeT*250)|0);G.tubeT=0;G.outT=0}}
+  else if(G.tubeT>0){G.outT=(G.outT||0)+dt;if(G.outT>.35){if(G.tubeT>3)R.claim=1.7;if(G.tubeT>.8)say('Barrel '+G.tubeT.toFixed(1)+'s',(G.tubeT*250)|0,'barrel');G.tubeT=0;G.outT=0}}
   if(inTube())G.outT=0;
   const tip=lut(d,9);
   // under the falling lip
@@ -485,7 +573,7 @@ function rules(dt){
    G.nb holds the others, z metres from the one we are in the frame of (minus is out to sea) */
 function addWaves(n,k0,gap,bs=0){
   let z=G.nb.length?G.nb[G.nb.length-1].z:0;const big=min(n,max(2,k0+floor(rnd(0,n-k0+.99))));
-  for(let k=k0+(G.nb.length||k0>1?0:1);k<=n;k++){z-=k===1?rnd(...S.lull):gap+rnd(0,88)*random();const hb=clamp(rnd(S.hb[0],S.hb[1])+(k===big?rnd(1.3,2.6):k===1?-.5:0)+min(1,G.sets*.15)+bs*1.7,S.hb[2],S.hb[3]);G.nb.push({bs,z,k,n,hb,hk:S.hk+rnd(-.17,.17)*(S.mir?.6:1),px:rnd(-S.px,S.px)+max(0,hb-6.4)*4+bs*8})}
+  for(let k=k0+(G.nb.length||k0>1?0:1);k<=n;k++){z-=k===1?rnd(...S.lull):gap+rnd(0,88)*random();const hb=clamp(rnd(S.hb[0],S.hb[1])+((k===big?rnd(1.3,2.6):k===1?-.5:0)+min(1,G.sets*.15)+bs*1.7)*S.hb[1]/6.6,S.hb[2],S.hb[3])*S.sc[sec0()][6];G.nb.push({bs,z,k,n,hb,hk:thr(S.sc[sec0()])+rnd(-.07,.07),px:rnd(-S.px,S.px)+max(0,hb-S.hb[1])*4+bs*8})}
 }
 const newSet=()=>{G.sets++;G.crew=clamp((G.crew||0)+floor(rnd(-1,1.99)),0,6);addWaves(S.n[floor(rnd(0,S.n.length-.01))],1,S.gap,G.sets>1&&random()<.24?1:0)};
 const shoal=r=>r<0?1:lerp(.08,.74,sstep(240,90,r))+.26*sstep(80,26,r); // a swell is low out at sea and stands up as it reaches the reef
@@ -528,16 +616,16 @@ function foam(dt){
   R.hd=damp(R.hd,-.30+.25*sstep(3,8,R.d)+.12*n1(G.t*2.2,15)*deep,5,dt);R.dir=R.hd;R.om=0;R.sVel=0;R.lean=damp(R.lean,clamp(R.bal*.9,-1,1),10,dt);R.wob=max(R.wob||0,abs(R.bal)*.8*(up?1:0));
   R.crouch=damp(R.crouch,.95,6,dt);R.spray=damp(R.spray,.35*deep,5,dt);R.stall=0;R.axe=1.2;G.trauma=max(G.trauma,.38*deep);
   if(random()<dt*34*deep)burst(add(R.p,[rnd(-1.4,1),.1,rnd(-.9,.6)]),6,2.2);
-  if(up&&R.prone<.15&&R.d>6.5){R.fo=0;R.v=max(R.v,11.5*q);R.drop=.6;R.hd=R.dir=.15;say('Out of the foam',400);G.trauma=min(1,G.trauma+.15);whoosh();return}
+  if(up&&R.prone<.15&&R.d>6.5){R.fo=0;R.v=max(R.v,11.5*q);R.drop=.6;R.hd=R.dir=.15;say('Out of the foam',200);G.trauma=min(1,G.trauma+.15);whoosh();return}
   if(R.fo>9||R.fo>4&&R.d<-26){over();G.out=max(G.out,26*S.out);note('The foam faded','Too far behind the break. Paddle back out')}
 }
 function over(){
   R.fo=0;
   lineup();G.sub='over';R.ot=0;R.go=false;R.noS=true;R.air=false;R.om=0;R.charge=0;R.tube=0;TR.length=0;
   R.vel=[R.v*.75,max(3.5,R.sVel*.45),-3];G.trauma=min(1,G.trauma+.15);burst(R.p,50,5);whoosh();
-  if(G.tubeT>.8)say('Barrel '+G.tubeT.toFixed(1)+'s',(G.tubeT*250)|0);G.tubeT=0;
-  if(G.ride>4)say('Over the back',150);
-  G.out=min(45,4+min(G.ride,60)*.6*S.out);note(`Wave ${G.waves}`,endWave());
+  if(G.tubeT>.8)say('Barrel '+G.tubeT.toFixed(1)+'s',(G.tubeT*250)|0,'barrel');G.tubeT=0;
+  
+  G.out=min(45,4+min(G.ride,60)*.6*S.out);{const w=endWave();note(w[0],w[1],3.2)};
 }
 function nextWave(){
   // this wave has gone by: step into the frame of the one behind it, without anything on screen moving
@@ -545,7 +633,7 @@ function nextWave(){
   for(const o of G.nb){o.z+=dz;if(o.old)o.c+=dz}
   G.nb.unshift({old:1,z:dz,H,hk:HK,xb:G.xb,c:dz-G.m0,flow:0});
   for(const b of PAL){b.z+=dz;b.wt=99;if(b.rd){b.rd=0;ahead(b)}}for(const b of BIRD)if(b.p)b.p[2]+=dz;R.p[2]+=dz;cam.b[2]+=dz;cam.p[2]+=dz;for(let i=0;i<PN;i++)pD[i*8+2]+=dz;
-  G.bset=w.bs;G.hb=w.hb;HK=w.hk||0;G.px=w.px;G.k=w.k;G.n=w.n;H=G.hb*shoal(R.p[2]);G.xb=peakAt(R.p[2]);G.sub='paddle';G.called=w.k>1;R.go=false;R.t=2;G.res=0;
+  G.bset=w.bs;G.hb=w.hb;HK=w.hk||0;G.hk0=HK-thr(S.sc[sec0()]);if(G.si!==sec0())into(sec0());G.px=w.px;G.k=w.k;G.n=w.n;H=G.hb*shoal(R.p[2]);G.xb=peakAt(R.p[2]);G.sub='paddle';G.called=w.k>1;R.go=false;R.t=2;G.res=0;
   const b=sea1(R.x,R.p[2]);G.m0+=b.s-flowU()-m;G.res=a.y-sea1(R.x,R.p[2]).y;
 }
 const needT=()=>lerp(.6,1.5,sstep(4.5,9,G.hb))*lerp(1.8,1,sstep(0,.5,G.arm)); // seconds of hard paddling before a wave will have him
@@ -635,7 +723,7 @@ function takeoff(w){
   newWave();
   G.sub='wave';G.waves++;G.combo++;G.s0=G.score;G.ride=0;G.h0=min(70,6*(G.waves-1));G.mul=min(3,1+.25*(G.combo-1));G.tired=0;G.outT=0;
   R.t=clamp(w.t,2.4,5.8);R.v=max(8.5,R.v);R.dir=-.85;R.hd=max(R.hd,-1.15);R.drop=lerp(.8,1.7,sstep(4.5,9,G.hb));R.om=0;R.sVel=0;R.go=false;R.noS=true;R.ground=0;R.fall=0;R.axe=1.5;R.land=.8;R.spray=.8;TR.length=0;R.adr=G.hb>6.8?.55:0;
-  G.cs=11;thump(.3);const th=PAL.some(b=>b.rd>.3&&!b.fl&&b.i<G.crew&&abs(b.x-R.x)<60);if(th){G.combo=1;G.mul=1;note('You dropped in','That wave was taken')}else say(w.d<13?'Deep takeoff':`Wave ${G.waves}`,w.d<13?300:0);
+  G.cs=11;thump(.3);const th=PAL.some(b=>b.rd>.3&&!b.fl&&b.i<G.crew&&abs(b.x-R.x)<60);if(th){G.combo=1;G.mul=1;note('You dropped in','That wave was taken')}else say(w.d<13?'Deep takeoff':S.sc[G.si][0],w.d<13?200:0);
 }
 const zUp=()=>H*lerp(1.5,2.8,R.hard); // how far behind the crest he comes up
 function tumble(dt){
@@ -661,6 +749,8 @@ function camera(dt){
   const o=add(add([-cos(w)*cam.back,0,0],R.T,-sin(w)*cam.back),up,lerp(lerp(2.25,1.5,fast),1.05,k)+(R.air?.5:0));
     // off the lip the camera swings out in front of the wave, so the jump is seen against the sky
   const sky=R.air&&!R.dead?R.lipAir*sstep(.05,.3,R.airT):0;if(sky>0){o[2]+=sky*5.5;o[1]-=sky*2.2;o[0]+=sky*.8}
+  // a small wave's lip is at camera height: sit a little further out over the flat water
+  if(!R.air&&!R.dead&&G.sub==='wave'){const sm=(window.SMK??1)*sstep(4,2.4,H)*(1-k);o[2]+=1.5*sm;o[1]+=.35*sm}
   const L=add(add([9-3.5*sky,.5,0],R.T,sin(dir)*2.6),up,-.2),wet=G.sub!=='wave'||R.dead&&G.deadT>.8;
   if(wet&&G.sub==='falls'){const y=R.p[1];o[0]=-3.5;o[1]=2.4-y*.75;o[2]=10;L[0]=.6;L[1]=-.2*y;L[2]=-1}
   else if(wet){const pw=cam.pw=damp(cam.pw||0,R.dead?0:R.dig||0,2.2,dt),back=R.go?[-6+2.3*pw,2.3-.95*pw,2.2-.7*pw]:G.sub==='over'&&R.ot<.55?[-5.5,2.6,2]:[-1.2+.35*pw,2.1-.95*pw,6.2-2.9*pw],to=R.go?[8,.2,-1.5]:G.sub==='over'&&R.ot<.55?[7,0,-6]:[1.5,.9,-12];for(let i=0;i<3;i++){o[i]=back[i];L[i]=to[i]}}
@@ -768,8 +858,32 @@ const NS=512,noiseTex=gl.createTexture();{
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);
 }
 function bindMore(u){if(u.uNz){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,noiseTex);gl.uniform1i(u.uNz,1)}u.uTube&&gl.uniform1f(u.uTube,R.tube)}
-const SUN=norm(S.sun),LK=['SUNC','uSkH','uSkZ','uC0','uC1','uW0','uW1','uW2','uW3','uFm','uUw','uLc'];
-const look=u=>{u.SUN&&gl.uniform3fv(u.SUN,SUN);for(const k of LK)u[k]&&gl.uniform3fv(u[k],S[k]);u.uLd&&gl.uniform4fv(u.uLd,S.uLd);u.uMs&&gl.uniform4fv(u.uMs,S.uMs)};
+/* the coast behind each break: two layers of skyline (far, near) drawn into a strip: height, material, haze, windows */
+const landTex=gl.createTexture();
+function coast(){
+  const N=4096,A=new Float32Array(N*2*4),at=a=>clamp(a/PI*N|0,0,N-1);let sd=7;for(const c of S.ld.length+S.name)sd=(sd*31+c.charCodeAt(0))%9973;
+  const rn=()=>(sd=(sd*7621+1)%32768)/32768,h1=(i,s)=>{const x=sin(i*127.1+s*311.7)*43758.5;return x-floor(x)},ns=(x,s)=>{const i=floor(x),f=x-i,k=f*f*(3-2*f);return lerp(h1(i,s),h1(i+1,s),k)};
+  const fb=(x,s)=>ns(x,s)*.5+ns(x*2.1,s+1)*.26+ns(x*4.7,s+2)*.14+ns(x*11,s+3)*.07+ns(x*27,s+4)*.03;
+  const put=(l,i,h,m,z,w=0)=>{const o=(l*N+i)*4;if(i>=0&&i<N&&h>A[o]){A[o]=h;A[o+1]=m;A[o+2]=z;A[o+3]=w}};
+  const box=(l,a,w,h,m,z,win=1)=>{for(let i=at(a-w/2);i<=at(a+w/2);i++){const g=A[(l*N+i)*4],o=A[(l*N+i)*4+3];if(o<1)put(l,i,h,m,z,win+min(.9,g/h*.9))}},base=(l,a)=>A[(l*N+at(a))*4];
+  S.ld.forEach((d,q)=>{const[k,l,a,b,h,r,m,z]=d,each=f=>{for(let i=at(a);i<=at(b);i++){const x=i/N*PI;f(i,x,sstep(a,a+.22,x)*sstep(b+.01,b-.22,x))}};
+    if(k==='ridge')each((i,x,e)=>put(l,i,h*e*(1-r+r*1.5*fb(x*4,q)),m,z));
+    if(k==='jag'){const rg=(x,q)=>(1-abs(2*ns(x,q)-1))**1.4;each((i,x)=>put(l,i,h*sstep(a-.1,a+.45,x)*(.30+.40*rg(x*2.7,q)+.24*rg(x*6.3,q+3)+.12*rg(x*15,q+6)+.05*ns(x*70,q)),m,z))}
+    if(k==='cliff')each((i,x)=>put(l,i,h*sstep(a,a+.05+.3*r,x)*(1-r*.6+r*.6*fb(x*5,q)+.05*ns(x*50,q)),m,z));
+    if(k==='palms')each((i,x)=>put(l,i,h*sstep(a-.02,a+.35,x),m,z,6));
+    if(k==='houses'){const n=h;for(let j=0;j<n;j++){const x=lerp(a,b,(j+rn())/n);box(l,x,.010+.018*rn(),base(l,x)+r*(.5+.5*rn()),1,z,2)}}
+    if(k==='towers')for(let j=0;j<r;j++){const x=lerp(a,b,(j+.8*rn())/r);box(l,x,.010+.018*rn(),h*(.35+.65*rn()*rn()+.15*rn()),1,z,1)}
+    if(k==='peak')for(let i=at(a-b);i<=at(a+b);i++){const x=i/N*PI,u=abs(x-a)/b;put(l,i,h*max(0,(1-u)**1.5)*(1-r+2*r*fb(x*7,q)),m,z)}
+    if(k==='hill'||k==='isle')for(let i=at(a-b);i<=at(a+b);i++){const x=i/N*PI,u=(x-a)/b;put(l,i,h*sqrt(max(0,1-u*u))*(k==='isle'?.6+.4*h1(floor(x*160),q):1-r*fb(x*20,q)),k==='isle'?0:m,z)}
+    if(k==='church'){const t=h;box(l,a+.020,.046,t+r*.36,2,z,3);box(l,a-.010,.013,t+r*.8,2,z,3)}
+    if(k==='tower'){for(let i=at(a-b*.7);i<=at(a+b*.7);i++)put(l,i,h+.001,1,z,7)}
+    if(k==='pier'||k==='walk'||k==='trestle')each((i,x)=>put(l,i,h,m,z,k==='trestle'?5:4));
+  });
+  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,landTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,N,2,0,gl.RGBA,gl.FLOAT,A);
+  for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+}
+const SUN=norm(S.sun),LK=['SUNC','uSkH','uSkZ','uC0','uC1','uW0','uW1','uW2','uW3','uFm','uUw','uLc','uLr'];
+const look=u=>{u.SUN&&gl.uniform3fv(u.SUN,SUN);for(const k of LK)u[k]&&gl.uniform3fv(u[k],S[k]);if(u.uLn){gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,landTex);gl.uniform1i(u.uLn,6)}u.uMs&&gl.uniform4fv(u.uMs,S.uMs)};
 const COMMON=`uniform sampler2D uNz;
 uniform vec3 SUN,SUNC,uSkH,uSkZ;uniform vec4 uMs; // uMs: haze, clouds, boils, sand
 vec3 skyLow(vec3 d){float y=max(d.y,0.),s=max(dot(d,SUN),0.);
@@ -1265,7 +1379,7 @@ function size(){const q=min(devicePixelRatio||1,1.5)*scale,w=max(2,cv.clientWidt
 //@@RENDER
 /* ---- light: HDR scene, sky, bloom, shafts, tone curve */
 const FSQ=`out vec2 vU;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vU=p*.5+.5;gl_Position=vec4(p,.99999,1);}`;
-const skyP=prog(FSQ,COMMON+`in vec2 vU;uniform vec3 uR,uU,uF;uniform vec2 uK;uniform float uT;uniform vec3 uC0,uC1,uLc;uniform vec4 uLd;out vec4 o;
+const skyP=prog(FSQ,COMMON+`in vec2 vU;uniform vec3 uR,uU,uF;uniform vec2 uK;uniform float uT;uniform vec3 uC0,uC1,uLc,uLr;uniform sampler2D uLn;out vec4 o;
 void main(){vec2 q=(vU*2.-1.)*uK;vec3 d=normalize(uF+uR*q.x+uU*q.y);float s=max(dot(d,SUN),0.);vec3 c=skyLow(d);
   float y=max(d.y,0.);vec2 p=d.xz/(y+.10);
   float f=texture(uNz,p*.040+uT*.0007).a*.62+texture(uNz,p*.115-uT*.001).a*.28+texture(uNz,p*.33).a*.12;
@@ -1274,9 +1388,29 @@ void main(){vec2 q=(vU*2.-1.)*uK;vec3 d=normalize(uF+uR*q.x+uU*q.y);float s=max(
   cl+=SUNC*(pow(s,4.)*.35+pow(s,22.)*1.5)*(1.-th*.85);
   c=mix(c,cl,cov*.92);
   c+=vec3(1.,.86,.62)*(smoothstep(.99935,.99965,s)*34.+pow(s,900.)*4.)*(1.-cov*.8);
-  float az=atan(d.z,d.x);float h=(texture(uNz,vec2(az*uLd.x,.31)).a-.30)*uLd.y*smoothstep(.10,.55,az)*smoothstep(2.6,1.6,az)+(texture(uNz,vec2(az*1.7,.7)).a-.5)*uLd.z;
-  float ri=smoothstep(0.,.0025,h-d.y)*step(.1,az);
-  vec3 lc=mix(uLc*(.75+.5*texture(uNz,vec2(az*2.3,d.y*9.)).a),skyLow(normalize(vec3(d.x,.03,d.z))),mix(uLd.w,uLd.w+.24,smoothstep(.05,.0,d.y)));c=mix(c,lc,ri);
+  float az=atan(d.z,d.x);
+  float la=az<1.6?1.6*pow(max(az,0.)/1.6,.55):az; // a coast runs away from you, so it bunches up toward the far end
+  if(az>.004&&d.y>-.02&&d.y<.36)for(int i=0;i<2;i++){
+    vec4 L=texture(uLn,vec2(la/3.14159,i==0?.25:.75));if(L.r<.001)continue;
+    float ri=smoothstep(0.,.0022,L.r-d.y),v=clamp(d.y/L.r,0.,1.),n=texture(uNz,vec2(az*2.3,d.y*7.+.3*float(i))).a,n2=texture(uNz,vec2(az*9.,d.y*22.)).a,m=clamp(L.g,0.,1.);
+    float kd=floor(L.a+.02),bf=fract(L.a+.02)/.9;bool bg=kd<3.5&&kd>.5&&v<bf; // bg: the ground a building stands on
+    if(kd>3.5&&kd<5.5){float p=fract(la*(kd>4.5?34.:46.));ri*=max(step(.62,v),step(p,.22));} // legs of a pier
+    if(kd>6.5){float p=fract(la*60.);ri*=max(max(step(.86,v)*step(v,.99),step(.52,v)*step(v,.60)),max(step(.25,v)*step(v,.33),step(p,.16)));}
+    vec3 g=uLc*(.55+.9*n)*(.75+.5*n2),k=uLr*(.62+.4*n+.35*(texture(uNz,vec2(az*17.,d.y*2.5)).a-.5)+.20*step(L.g,1.1)*L.g*L.g*sin(d.y*420.+n*9.));
+    if(kd>5.5&&kd<6.5){ // coconut palms standing out of the scrub
+      float hit=step(v,.26+.30*texture(uNz,vec2(la*6.,.2)).a+.08*texture(uNz,vec2(la*40.,.6)).a);
+      for(int j=0;j<3;j++){float sc=L.r*(.62+.12*float(j)),X=la/sc+float(j)*.37,ce=floor(X),hh=fract(sin(ce*91.7+float(j)*37.1)*437.5),h2=fract(hh*57.3);if(hh<.22)continue;
+        vec2 p=vec2(fract(X)-.5-(hh-.5)*.3,d.y/L.r);float top=.60+.30*h2,ln=(h2-.5)*.35;
+        p.x-=ln*p.y*p.y;if(p.y<top)hit=max(hit,step(abs(p.x),.022));
+        vec2 q=vec2(p.x,p.y-top);q.y+=1.5*q.x*q.x;float rr=length(q),th=atan(q.y,q.x),st=pow(abs(cos(th*3.5+hh*6.)),1.6);hit=max(hit,step(rr,.05+.23*st));}
+      ri*=hit;g*=.62+.5*v;}
+    if(!bg&&kd>.5&&kd<2.5){k=uLr*(.55+.55*fract(sin(floor(la*70.)*12.9)*437.5));if(kd<1.5){vec2 w=fract(vec2(la*330.,d.y*300.));k*=1.-.45*step(.35,w.x)*step(.4,w.y);}else if(v>bf+(1.-bf)*.62)k*=vec3(.62,.42,.34);} // windows, roofs
+    if(!bg&&kd>2.5&&kd<3.5)k=vec3(.85,.83,.78);
+    float rock=(kd>.5&&kd<3.5)?(bg?(kd>2.5?smoothstep(.35,.65,.45+.6*(n2-.5)):0.):1.):kd>3.5&&kd<5.5||kd>6.5?1.:smoothstep(.35,.65,m*.75+.5*(n2-.5)+.25*(m-.5)-(m<1.?.5*smoothstep(.75,1.,v):.8*smoothstep(.86,1.,v)));
+    vec3 lc=mix(g,k,rock);if(i==1&&(kd<.5||kd>5.5))lc=mix(lc,vec3(.55,.48,.36)*max(uLr.r*1.8,.25),.75*smoothstep(.0075,.0045,d.y)*(1.-step(.99,m))); // the beach
+    lc*=.62+.62*clamp(dot(vec3(SUN.x,SUN.y,-SUN.z),normalize(vec3(-cos(az),.6,-sin(az)+(n-.5)*2.4))),0.,1.)+.25*n;
+    lc=mix(lc,skyLow(normalize(vec3(d.x,.03,d.z))),clamp(L.b+.22*smoothstep(.03,.0,d.y),0.,.95));
+    c=mix(c,lc,ri);}
   o=vec4(c,1);}`);
 const HDR=!!gl.getExtension('EXT_color_buffer_float')||!!gl.getExtension('EXT_color_buffer_half_float');
 const IF=HDR?gl.RGBA16F:gl.RGBA8,TY=HDR?gl.HALF_FLOAT:gl.UNSIGNED_BYTE;
@@ -1332,12 +1466,12 @@ function render(){
 }
 //@@/RENDER
 function hud(dt){
-  if(G.mode==='ride'){const v=R.air?hypot(R.vel[0],R.vel[1]):G.sub==='wave'?R.v:hypot(R.pz||0,R.px||0);R.show=damp(R.show||v,v,8,dt);$('spd').textContent=(R.show*3.6)|0;$('sc').textContent=floor(G.score).toLocaleString();
+  if(G.mode==='ride'){const v=R.air?hypot(R.vel[0],R.vel[1]):G.sub==='wave'?R.v:hypot(R.pz||0,R.px||0);R.show=damp(R.show||v,v,8,dt);$('spd').textContent=(R.show*3.6)|0;$('sc').textContent=heat().toFixed(2);
     $('cbar').style.transform=`scaleX(${clamp((R.d+10)/50,0,1)})`;$('cbar').style.background=R.d<0?'#ff8f5e':R.tube>.5?'#ffd98a':'#eef3ee';
     if(R.dead){$('ctext').textContent='Held under';$('cbar').style.transform='scaleX(0)'}
     else if(G.sub!=='wave'){const nx=G.sub!=='over'?{k:G.k,n:G.n,hb:G.hb,q:R.p[2]}:(w=>({...w,q:R.p[2]-w.z}))(G.nb.find(w=>!w.old)),lull=nx.k===1&&nx.q>140;
-      $('cbar').style.transform=`scaleX(${lull?0:clamp(1.06-nx.q/140,0,1)})`;$('cbar').style.background='#eef3ee';$('ctext').textContent=G.out>4?`${Math.ceil(G.out)} m to the lineup`:lull?'Lull between sets':`Wave ${nx.k} of ${nx.n}, ${nx.hb.toFixed(0)} m high`}
-    else $('ctext').textContent=R.d<-1?'Too deep, get out':R.tube>.5?'In the barrel '+G.tubeT.toFixed(1)+'s':'Lead on the curl'}
+      $('cbar').style.transform=`scaleX(${lull?0:clamp(1.06-nx.q/140,0,1)})`;$('cbar').style.background='#eef3ee';$('ctext').textContent=G.out>4?`${Math.ceil(G.out)} m to the lineup`:lull?'Lull between sets':`Wave ${nx.k} of ${nx.n}, ${Math.round(nx.hb*3.28)} ft face`}
+    else $('ctext').textContent=R.d<-1?'Too deep, get out':R.tube>.5?'In the barrel '+G.tubeT.toFixed(1)+'s':S.sc[G.si][0]}
   const live=G.mode==='ride'&&!G.paused;if(live!==G.pads)pads(G.pads=live);
   if(live)$('jump').firstElementChild.style.transform=`scale(${R.charge})`;
   const tch=document.body.classList.contains('touch'),at=R.x-peakAt(8)+wob(R.x),inside=G.sub==='paddle'&&at<5,far=R.p[2]>(inside?75:105),up=tch?'Push up':'<b>↑</b>',dn=tch?'Pull down':'<b>↓</b>',hint=!live||R.dead||G.sub!=='paddle'?'':R.go?(tch?'<b>Turn back</b> to face the waves again, tap your left thumb to paddle harder':'<b>Space</b> to turn back to the waves, tap <b>↑</b> to paddle harder'):far?(G.out>4?(tch?'Push up to paddle out, tap your left thumb to go faster':'<b>↑</b> to paddle out, tap it to go faster'):G.k===1&&R.p[2]>140?'Flat for now. Wait for the next set':''):inside?dn+' just before the white water hits, to duck dive. Or '+(tch?'<b>Go</b>':'<b>Space</b>')+' to turn and grab the foam':at<17?(tch?'Breaking right on you. <b>Go</b> to catch it, push '+(S.mir?'left':'right')+' to get clear, pull down at the last moment to duck dive':'Breaking right on you. <b>Space</b> to catch it, <b>'+(S.mir?'←':'→')+'</b> to get clear, <b>↓</b> at the last moment to duck dive'):(tch?'<b>Go</b>':'<b>Space</b>')+' to turn and catch it. '+up+' to paddle over it and wait.';
@@ -1349,7 +1483,7 @@ function hud(dt){
 function tick(dt){
   size();
   if(!G.paused){
-    const e=dt*G.slow,n=max(1,Math.ceil(e*120));for(let i=0;i<n;i++)step(e/n);others(e);
+    morph(dt);const e=dt*G.slow,n=max(1,Math.ceil(e*120));for(let i=0;i<n;i++)step(e/n);others(e);
     camera(dt);if(!surfDbg.dry){rig(dt);fx(e)}
   }
   hud(dt);
